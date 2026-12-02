@@ -3,7 +3,7 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../../redux/authSlice";
 import { fetchBills } from "../../redux/billSlice";
-import { apiConfigured } from "../../services/api";
+import { apiConfigured, logoutRequest } from "../../services/api";
 import Sidebar from "../Sidebar/Sidebar";
 import Header from "../Header/Header";
 import styles from "./style.module.css";
@@ -21,18 +21,25 @@ const DashboardLayout = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [logoutError, setLogoutError] = useState("");
   const user = useSelector((state) => state.auth.user);
   const billsLoading = useSelector((state) => state.bills.loading);
   const billsError = useSelector((state) => state.bills.error);
   const [title, description] = pageDetails[pathname] || pageDetails["/dashboard"];
 
   useEffect(() => {
-    if (apiConfigured) dispatch(fetchBills());
-  }, [dispatch]);
+    if (apiConfigured) dispatch(fetchBills({ page: 1, limit: 50 }));
+  }, [dispatch, pathname]);
 
-  const handleLogout = () => {
-    dispatch(logout());
-    navigate("/", { replace: true });
+  const handleLogout = async () => {
+    setLogoutError("");
+    try {
+      await logoutRequest();
+      dispatch(logout());
+      navigate("/", { replace: true });
+    } catch (requestError) {
+      setLogoutError(requestError instanceof Error ? requestError.message : String(requestError));
+    }
   };
 
   return (
@@ -46,6 +53,7 @@ const DashboardLayout = () => {
       <div className={styles.main}>
         <Header title={title} description={description} user={user} onMenuClick={() => setMenuOpen(true)} />
         <main className={styles.content}>
+          {logoutError && <div className={styles.requestError} role="alert">{logoutError}</div>}
           {apiConfigured && billsLoading && <p role="status">Loading bills...</p>}
           {apiConfigured && billsError && (
             <div className={styles.requestError} role="alert">

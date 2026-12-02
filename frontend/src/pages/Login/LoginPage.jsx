@@ -72,12 +72,7 @@ const LoginPage = () => {
             )}
           </AsyncForm>
 
-          <div className={styles.demoBox}>
-            <div className={styles.demoTitle}><Icon name="sparkle" size={16} /> Demo admin account</div>
-            <div><span>Email</span><code>admin@gmail.com</code></div>
-            <div><span>Password</span><code>Admin@123</code></div>
-          </div>
-          <Text className={styles.security}><span /> Secure demo workspace · No backend required</Text>
+          <Text className={styles.security}><span /> Protected by a secure server-side session</Text>
         </section>
       </div>
     </main>

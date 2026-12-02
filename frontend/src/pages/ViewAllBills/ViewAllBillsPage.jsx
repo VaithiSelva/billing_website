@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Field, formValueSelector, reduxForm, SubmissionError } from "redux-form";
+import { Field, formValueSelector, initialize, reduxForm, SubmissionError } from "redux-form";
 import Button from "../../components/Button/Button";
 import Card from "../../components/Card/Card";
 import FieldInput from "../../components/Field/Field";
@@ -10,7 +10,7 @@ import Modal from "../../components/Modal/Modal";
 import Table from "../../components/Table/Table";
 import BillFormFields from "../../components/BillFormFields/BillFormFields";
 import Text from "../../components/Text/Text";
-import { deleteBill, updateBill } from "../../redux/billSlice";
+import { deleteBill, fetchBills, updateBill } from "../../redux/billSlice";
 import { formatCurrency, formatDate } from "../../utils/format";
 import { getInvoiceTotals } from "../../utils/invoiceData";
 import validateBill from "../../utils/validateBill";
@@ -19,8 +19,25 @@ import styles from "./style.module.css";
 const selectFilters = formValueSelector("billFilters");
 const selectEditProducts = formValueSelector("editBill");
 
+const getEditValues = (bill) => ({
+  ...bill,
+  customerAddress: bill.customerAddress || "",
+  previousPending: Number(bill.previousPending) || 0,
+  transportCharge: Number(bill.transportCharge) || 0,
+  products: bill.products.map((product) => ({
+    ...product,
+    weight: product.weight ?? 1,
+    bags: product.bags ?? product.quantity ?? 1,
+    price: product.price ?? product.rate ?? 0,
+  })),
+});
+
 const BillEditorView = ({ bill, onClose, handleSubmit, invalid, submitting, error }) => {
   const dispatch = useDispatch();
+  useEffect(() => {
+    dispatch(initialize("editBill", getEditValues(bill)));
+  }, [bill, dispatch]);
+
   const products = useSelector((state) => selectEditProducts(state, "products") || []);
   const productTotal = products.reduce(
     (sum, product) => sum + (Number(product?.price) || 0)
@@ -89,19 +106,31 @@ const BillEditor = reduxForm({
 const ViewAllBillsPageView = () => {
   const dispatch = useDispatch();
   const bills = useSelector((state) => state.bills.bills);
+  const pagination = useSelector((state) => state.bills.pagination);
   const search = useSelector((state) => selectFilters(state, "search") || "");
   const date = useSelector((state) => selectFilters(state, "date") || "");
+  const [page, setPage] = useState(1);
   const [viewBill, setViewBill] = useState(null);
   const [editBill, setEditBill] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      dispatch(fetchBills({ page, limit: 50, search, date }));
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [date, dispatch, page, search]);
+
+  const openEditor = (bill) => setEditBill(bill);
+
   const confirmDelete = async () => {
     setDeleteError("");
     setDeleting(true);
     try {
       await dispatch(deleteBill(deleteTarget.id)).unwrap();
+      if (bills.length === 1 && page > 1) setPage((current) => current - 1);
       setDeleteTarget(null);
     } catch (requestError) {
       setDeleteError(requestError instanceof Error ? requestError.message : String(requestError));
@@ -109,16 +138,6 @@ const ViewAllBillsPageView = () => {
       setDeleting(false);
     }
   };
-
-  const filteredBills = useMemo(() => bills.filter((bill) => {
-    const query = search.toLowerCase().trim();
-    const matchesQuery = !query
-      || bill.id.toLowerCase().includes(query)
-      || bill.customerName.toLowerCase().includes(query)
-      || bill.customerPhone.toLowerCase().includes(query);
-    const matchesDate = !date || bill.date === date;
-    return matchesQuery && matchesDate;
-  }), [bills, search, date]);
 
   const columns = [
     { key: "id", label: "Bill number", render: (bill) => <strong className={styles.billId}>{bill.id}</strong> },
@@ -132,7 +151,7 @@ const ViewAllBillsPageView = () => {
       render: (bill) => (
         <div className={styles.rowActions}>
           <button type="button" aria-label={`View ${bill.id}`} title="View bill" onClick={() => setViewBill(bill)}><Icon name="view" size={17} /></button>
-          <button type="button" aria-label={`Edit ${bill.id}`} title="Edit bill" onClick={() => setEditBill(bill)}><Icon name="edit" size={17} /></button>
+          <button type="button" aria-label={`Edit ${bill.id}`} title="Edit bill" onClick={() => openEditor(bill)}><Icon name="edit" size={17} /></button>
           <button type="button" aria-label={`Delete ${bill.id}`} title="Delete bill" onClick={() => setDeleteTarget(bill)}><Icon name="trash" size={17} /></button>
         </div>
       ),
@@ -142,20 +161,33 @@ const ViewAllBillsPageView = () => {
   return (
     <div className={styles.page}>
       <div className={styles.intro}>
-        <div><Heading>All bills</Heading><Text>{bills.length} invoice{bills.length === 1 ? "" : "s"} in your workspace</Text></div>
+        <div><Heading>All bills</Heading><Text>{pagination.total} invoice{pagination.total === 1 ? "" : "s"} in your workspace</Text></div>
       </div>
       <Card className={styles.listCard}>
         <div className={styles.filters}>
           <div className={styles.search}>
             <Icon name="search" size={18} />
-            <Field name="search" component={FieldInput} type="search" placeholder="Search bills or customers" label="Search bills" />
+            <Field name="search" component={FieldInput} type="search" placeholder="Search bills or customers" label="Search bills" onChange={() => setPage(1)} />
           </div>
           <div className={styles.dateFilter}>
             <Icon name="calendar" size={17} />
-            <Field name="date" component={FieldInput} type="date" label="Filter by date" />
+            <Field name="date" component={FieldInput} type="date" label="Filter by date" onChange={() => setPage(1)} />
           </div>
         </div>
-        <Table columns={columns} rows={filteredBills} emptyMessage="No bills match your search." />
+        <Table columns={columns} rows={bills} emptyMessage="No bills match your search." />
+        {pagination.pages > 1 && (
+          <div className={styles.pagination}>
+            <span>
+              Showing {(page - 1) * pagination.limit + 1} to {Math.min(page * pagination.limit, pagination.total)}
+              {" "}of {pagination.total}
+            </span>
+            <div>
+              <Button variant="secondary" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Previous</Button>
+              <span>Page {page} of {pagination.pages}</span>
+              <Button variant="secondary" disabled={page >= pagination.pages} onClick={() => setPage((current) => current + 1)}>Next</Button>
+            </div>
+          </div>
+        )}
       </Card>
 
       {viewBill && (
@@ -167,18 +199,7 @@ const ViewAllBillsPageView = () => {
         <Modal title={`Edit ${editBill.id}`} onClose={() => setEditBill(null)} size="large">
           <BillEditor
             bill={editBill}
-            initialValues={{
-              ...editBill,
-              customerAddress: editBill.customerAddress || "",
-              previousPending: Number(editBill.previousPending) || 0,
-              transportCharge: Number(editBill.transportCharge) || 0,
-              products: editBill.products.map((product) => ({
-                ...product,
-                weight: product.weight ?? 1,
-                bags: product.bags ?? product.quantity ?? 1,
-                price: product.price ?? product.rate ?? 0,
-              })),
-            }}
+            initialValues={getEditValues(editBill)}
             onClose={() => setEditBill(null)}
           />
         </Modal>

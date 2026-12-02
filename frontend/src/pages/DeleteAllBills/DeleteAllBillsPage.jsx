@@ -11,7 +11,7 @@ import styles from "./style.module.css";
 
 const DeleteAllBillsPage = () => {
   const dispatch = useDispatch();
-  const bills = useSelector((state) => state.bills.bills);
+  const totalBills = useSelector((state) => state.bills.pagination.total);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
@@ -39,7 +39,7 @@ const DeleteAllBillsPage = () => {
       <Card className={styles.countCard}>
         <div>
           <span className={styles.label}>Total bills in workspace</span>
-          <strong className={styles.count}>{bills.length}</strong>
+          <strong className={styles.count}>{totalBills}</strong>
           <span className={styles.helper}>This includes every saved customer invoice.</span>
         </div>
         <span className={styles.receipt}><Icon name="receipt" size={30} /></span>
@@ -51,17 +51,17 @@ const DeleteAllBillsPage = () => {
           <Heading as="h3">Delete all bills</Heading>
           <Text>This action permanently removes every bill from the current workspace. You’ll be asked to confirm before anything is deleted.</Text>
         </div>
-        <Button variant="danger" disabled={!bills.length} onClick={() => setConfirming(true)}>
+        <Button variant="danger" disabled={!totalBills} onClick={() => setConfirming(true)}>
           Delete all bills
         </Button>
       </Card>
 
-      {!bills.length && <Text className={styles.empty}>There are no bills in this workspace.</Text>}
+      {!totalBills && <Text className={styles.empty}>There are no bills in this workspace.</Text>}
 
       {confirming && (
         <Modal title="Delete all bills?" onClose={() => setConfirming(false)} size="small">
           <div className={styles.confirm}>
-            <Text>You’re about to permanently delete <strong>{bills.length} {bills.length === 1 ? "bill" : "bills"}</strong>. This cannot be undone.</Text>
+            <Text>You’re about to permanently delete <strong>{totalBills} {totalBills === 1 ? "bill" : "bills"}</strong>. This cannot be undone.</Text>
             {error && <Text role="alert">{error}</Text>}
             <div className={styles.actions}>
               <Button variant="secondary" onClick={() => setConfirming(false)}>Keep bills</Button>

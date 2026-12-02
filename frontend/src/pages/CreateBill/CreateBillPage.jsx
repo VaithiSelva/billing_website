@@ -8,9 +8,8 @@ import Card from "../../components/Card/Card";
 import Heading from "../../components/Heading/Heading";
 import Icon from "../../components/Icon/Icon";
 import InvoicePreview from "../../components/InvoicePreview/InvoicePreview";
-import Modal from "../../components/Modal/Modal";
 import Text from "../../components/Text/Text";
-import { MAX_BILLS, confirmBillsDownloaded, createBill } from "../../redux/billSlice";
+import { createBill } from "../../redux/billSlice";
 import { formatCurrency } from "../../utils/format";
 import { downloadInvoicePdf } from "../../utils/invoicePdf";
 import validateBill from "../../utils/validateBill";
@@ -99,14 +98,9 @@ const CreateBillForm = reduxForm({
 
 const CreateBillPage = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const bills = useSelector((state) => state.bills.bills);
-  const downloadConfirmed = useSelector((state) => state.bills.downloadConfirmed);
-  const [limitPromptDismissed, setLimitPromptDismissed] = useState(false);
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);
-  const limitPromptOpen = bills.length >= MAX_BILLS && !downloadConfirmed && !limitPromptDismissed && !preview;
 
   useEffect(() => {
     dispatch(initialize("createBill", initialBillValues));
@@ -128,33 +122,6 @@ const CreateBillPage = () => {
       setDownloading(false);
     }
   };
-
-  if (bills.length >= MAX_BILLS && !preview) {
-    return (
-      <div className={styles.limitPage}>
-        {limitPromptOpen && !downloadConfirmed && (
-          <Modal title="Bill limit reached" onClose={() => setLimitPromptDismissed(true)} size="small">
-            <Text className={styles.limitMessage}>You have reached the maximum limit of 50 bills. Please download all your bills to your local device before creating a new bill. Have you downloaded your bills?</Text>
-            <div className={styles.actions}>
-              <Button variant="secondary" onClick={() => navigate("/dashboard/downloads")}>No, download bills</Button>
-              <Button onClick={() => { dispatch(confirmBillsDownloaded()); setLimitPromptDismissed(true); }}>Yes, I have downloaded them</Button>
-            </div>
-          </Modal>
-        )}
-        <Card className={styles.limitCard}>
-          <span className={styles.limitIcon}><Icon name="archive" size={25} /></span>
-          <Heading>All 50 bill spaces are in use</Heading>
-          <Text>To keep the 50-bill limit, download your records, confirm they’re saved locally, then manually delete at least one bill. Existing bills will never be removed automatically.</Text>
-          <div className={styles.actions}>
-            <Button variant="secondary" onClick={() => navigate("/dashboard/bills")}>Review and delete a bill</Button>
-            <Button onClick={() => navigate("/dashboard/downloads")}><Icon name="download" size={17} /> Download all bills</Button>
-          </div>
-          {!downloadConfirmed && <Button variant="ghost" onClick={() => setLimitPromptDismissed(false)}>Review download confirmation</Button>}
-          {error && <Text className={styles.error} role="alert">{error}</Text>}
-        </Card>
-      </div>
-    );
-  }
 
   if (preview) {
     return (

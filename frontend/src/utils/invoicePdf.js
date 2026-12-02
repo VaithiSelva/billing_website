@@ -188,7 +188,7 @@ export const downloadInvoicePdf = async (bill) => {
   triggerDownload(blob, `${bill.id || "invoice"}.pdf`);
 };
 
-export const downloadBillsZip = async (bills) => {
+export const downloadBillsZip = async (bills, filename = "all-bills.zip") => {
   if (!bills.length) {
     throw new Error("There are no bills to download.");
   }
@@ -202,5 +202,5 @@ export const downloadBillsZip = async (bills) => {
   }
 
   const archive = await zip.generateAsync({ type: "blob" });
-  triggerDownload(archive, "all-bills.zip");
+  triggerDownload(archive, filename);
 };

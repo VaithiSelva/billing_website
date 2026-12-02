@@ -1,0 +1,13 @@
+name = "ledgerly-billing-api"
+main = "src/index.js"
+compatibility_date = "2026-12-02"
+
+[vars]
+FRONTEND_ORIGIN = "http://localhost:5173"
+COOKIE_SAME_SITE = "Lax"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ledgerly-billing"
+database_id = "00000000-0000-4000-8000-000000000001"
+migrations_dir = "migrations"

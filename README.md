@@ -1,28 +1,173 @@
-# Ledgerly Billing Management
+# Ledgerly Billing Website
 
-A responsive React + Vite billing dashboard with Redux Form, Redux Toolkit, PDF invoice previews, individual PDF downloads, and ZIP exports.
+The existing React/Vite billing UI remains in `frontend/`. It saves invoices through a Cloudflare Worker API backed by Cloudflare D1 (SQLite). Invoice PDFs and ZIP files are still generated in the browser by the existing PDF utility; the PDF layout has not been changed.
+
+## What is included
+
+- Server-generated, sequential invoice numbers and permanent invoice/item records in D1.
+- Create, list, search, date-filter, view, edit, and delete invoice APIs.
+- Server-side pagination (50 invoices per page in the UI; API accepts up to 100).
+- Download individual PDFs, all invoices as a ZIP, invoices for a selected date, or the previous day's invoices.
+- Single-admin login with a PBKDF2-SHA-256 password hash held as a Worker secret. Sessions use random tokens, store only token hashes in D1, and are sent in Secure, HttpOnly cookies.
+- Protected API routes, exact-origin CORS checks, and server-side input validation.
+- A same-origin Pages Function proxy. This keeps the browser session cookie on the Pages site when the API runs on the separate `workers.dev` host.
+
+The frontend directory was not moved or rebuilt. With no API configured, the app no longer falls back to sample invoices or a hard-coded demo account.
+
+## New files
+
+- `api/wrangler.toml`: Worker settings and D1 binding.
+- `api/migrations/0001_create_billing_tables.sql`: invoice, invoice item, invoice-number counter, and session tables/indexes.
+- `api/src/index.js`: Worker entry point, CORS policy, route dispatch, and internal-error handling.
+- `api/src/routes/auth.js`: login/logout route dispatch.
+- `api/src/routes/invoices.js`: invoice, export, and dashboard route dispatch.
+- `api/src/controllers/auth.js`: admin credential verification and login/logout cookie handling.
+- `api/src/controllers/invoices.js`: request validation and invoice/dashboard API handlers.
+- `api/src/middleware/auth.js`: session-cookie parsing and API authorization.
+- `api/src/db/invoices.js`: parameterized invoice/item queries, pagination, and response mapping.
+- `api/src/db/sessions.js`: random session creation, hashed-token lookup, expiry, and revocation.
+- `api/scripts/hash-password.js`: prompts for an admin password without echoing it and prints its PBKDF2 hash.
+- `api/.gitignore`: excludes local Worker state, dependencies, and local secret files.
+- `frontend/functions/api/[[path]].js`: same-origin proxy from Pages to the API Worker.
+- `api/package.json` and `api/package-lock.json`: Wrangler scripts and locked Worker tooling dependencies.
+
+The existing frontend API service, Redux slices, routes, invoice pages, and export page were updated to use the API and server sessions. The existing PDF design/generation implementation remains client-side.
 
 ## Run locally
 
-```sh
-cd frontend
-npm install
+Use two terminals.
+
+### 1. Start the API
+
+```powershell
+cd api
+npm ci
+npm run db:apply:local
+npm run hash-password
+```
+
+The hash command prompts for a password (minimum 12 characters). Create `api/.dev.vars` locally; do not commit it:
+
+```dotenv
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD_HASH="paste-the-hash-printed-above"
+```
+
+Then start the Worker:
+
+```powershell
 npm run dev
 ```
 
-Demo sign-in:
+The local Worker listens at `http://127.0.0.1:8787`. Its D1 data is local Wrangler state and is not your production database.
 
-- Email: `admin@gmail.com`
-- Password: `Admin@123`
+### 2. Start the frontend
 
-Create bills with customer details and product rate, weight per bag, and bag count. Line amounts are calculated as `rate × weight × bags`. The generated PDF preview and downloaded invoice use the same PDF file. Downloading all bills creates a ZIP containing one PDF per invoice.
+```powershell
+cd frontend
+npm ci
+Copy-Item .env.example .env.development.local
+npm run dev
+```
 
-The app allows at most 50 bills at a time. At the limit, download and confirm your archive, then manually remove at least one bill before creating another; existing bills are never cleared automatically. Demo shop details used on invoices can be updated in `frontend/src/utils/invoiceData.js`.
+The Vite development proxy sends `/api/*` to the local Worker. Open the Vite URL (normally `http://localhost:5173`). Sign in with the email and password configured in `api/.dev.vars`.
 
-## API configuration
+## Cloudflare deployment
 
-The frontend reads its API origin from `VITE_API_BASE_URL`. Copy `frontend/.env.example` to `frontend/.env.development.local` and set the URL for your development API. For production, set the variable in the deployment environment or `frontend/.env.production.local` before building; Vite exposes `VITE_` variables at build time. These local environment files are ignored by Git. API requests are centralized in `frontend/src/services/api.js` and include cookies for session-based authentication. The expected routes are `POST /login`, `GET /bills`, `POST /bills`, `PUT /bills/:id`, `DELETE /bills/:id`, and `DELETE /bills`. Login accepts a user object or `{ "user": ... }`; bill listing accepts an array or `{ "bills": [...] }`; create/update accept a bill object or `{ "bill": ... }`. Configure credentialed CORS on the API. If the variable is unset, the local demo sign-in and sample bills remain available.
+Deployment has not been run from this repository; it requires access to your Cloudflare account and your chosen Pages URL.
 
-## Invoice PDF output
+1. Install dependencies and authenticate Wrangler:
 
-Invoice PDFs use vector text and linework instead of a page-sized screenshot, keeping text selectable and file sizes small. The invoice layout is monochrome for black-and-white printing and uses built-in PDF fonts without embedding image or font assets. Amounts use the `Rs.` prefix so the currency prints correctly with the compact built-in fonts. Update the business name, address, and phone shown on invoices in `frontend/src/utils/invoiceData.js`. Transport charges are optional and included in the grand total.
+   ```sh
+   cd api
+   npm ci
+   npx wrangler login
+   ```
+
+2. Create the production D1 database:
+
+   ```sh
+   npx wrangler d1 create ledgerly-billing
+   ```
+
+   Copy the returned database ID into `database_id` in `api/wrangler.toml`. The ID currently in that file is a local-development placeholder.
+
+3. Apply the schema to production:
+
+   ```sh
+   npm run db:apply:remote
+   ```
+
+4. Generate the admin password hash locally with `npm run hash-password`, then set the Worker secrets (Wrangler prompts for each value):
+
+   ```sh
+   npx wrangler secret put ADMIN_EMAIL
+   npx wrangler secret put ADMIN_PASSWORD_HASH
+   ```
+
+   Never put the password or hash in frontend source or a committed file.
+
+5. Set `FRONTEND_ORIGIN` in `api/wrangler.toml` to the exact production Pages origin (for example, `https://your-project.pages.dev`), then deploy:
+
+   ```sh
+   npm run deploy
+   ```
+
+6. Create a Cloudflare Pages project connected to this GitHub repository and the `main` branch:
+   - Root directory: `frontend`
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+   - Build variable: `VITE_API_BASE_URL=/api`
+   - Pages Function runtime variable: `BILLING_API_ORIGIN=https://<your-worker>.<your-account>.workers.dev`
+
+   The Pages Function proxies `/api/*` to that Worker. Keep the Worker endpoint on HTTPS. Because browsers own the session cookie on the Pages origin, the proxy avoids third-party-cookie restrictions between `pages.dev` and `workers.dev`.
+
+7. After deployment, test login and invoice persistence from the deployed Pages URL. For a custom Pages domain, update `FRONTEND_ORIGIN` to that exact origin and redeploy the Worker.
+
+## API routes
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `POST` | `/login` | Admin login; sets the session cookie |
+| `GET` | `/auth/session` | Restore the current login |
+| `POST` | `/logout` | Revoke the session |
+| `POST` | `/bills` | Validate and save an invoice and its items |
+| `GET` | `/bills?page=1&limit=50&search=&date=` | Paginated invoice list and filters |
+| `GET` | `/bills/:invoiceNumber` | Read one invoice |
+| `PUT` | `/bills/:invoiceNumber` | Update an invoice and its items |
+| `DELETE` | `/bills/:invoiceNumber` | Delete one invoice |
+| `DELETE` | `/bills` | Explicitly delete all invoices |
+| `GET` | `/bills/export?page=1&limit=100&date=` | Paginated data used by the PDF ZIP export |
+| `GET` | `/dashboard/summary` | Dashboard totals and recent invoices |
+
+Invoice items are stored in a separate table with a foreign key to the invoice. The backend recomputes line amounts and totals rather than trusting client-provided totals. No invoice is deleted automatically.
+
+## Test checklist
+
+After starting the local API and frontend:
+
+1. Sign in, create an invoice, and download its PDF.
+2. Reload the page and confirm the invoice is still listed.
+3. Sign out, sign in again, and confirm the same invoice remains.
+4. Open an invoice, edit it, and verify the updated values and PDF.
+5. Search by customer/invoice number and filter by invoice date.
+6. Download the selected date, the previous day, and all invoices as ZIP files.
+7. Delete one invoice and verify it is gone after reloading.
+8. Create more than 50 invoices and confirm list pagination works.
+
+The local Worker/D1 integration was exercised with 101 invoices for export pagination (100 + 1), with no duplicates, and the test records were cleared afterward. A separate 52-invoice run covered list pagination, search/date filters, dashboard summary, single read, update, delete, and logout. Frontend lint/build, dependency audit, Wrangler dry-run, and `git diff --check` also pass.
+
+## Free-tier limits and monitoring
+
+Cloudflare limits can change; confirm current figures in the linked official docs before deployment:
+
+- **Workers Free:** 100,000 requests/day and 10 ms CPU per invocation. Exceeding the daily request quota can return Cloudflare Error 1027; a CPU overrun can return Error 1102. The API does no continuous work and is invoked only by requests.
+- **D1 Free:** 5 million rows read/day, 100,000 rows written/day, 500 MB per database, and 5 GB storage across the account. Daily read/write exhaustion makes D1 queries fail until the quota resets at 00:00 UTC. At the per-database storage cap, new writes and schema changes fail; existing records are not automatically deleted.
+- **Pages Free:** 500 builds/month (one at a time), 20,000 files per site, and 25 MiB maximum per asset.
+- Monitor Worker **Metrics/Logs** and D1 **Metrics > Row Metrics** in the Cloudflare dashboard. The API returns an error rather than showing a successful save if the database is unavailable or a quota has been exceeded. For additional usage, Cloudflare's paid Workers plan is usage-billed; review current pricing before upgrading.
+
+Official references: [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [D1 limits](https://developers.cloudflare.com/d1/platform/limits/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), and [Pages limits](https://developers.cloudflare.com/pages/platform/limits/).
+
+## Invoice PDF details
+
+The current invoice PDF design is preserved. PDFs use vector text and linework with built-in PDF fonts. Business name, address, and phone shown in PDFs can be edited in `frontend/src/utils/invoiceData.js`.

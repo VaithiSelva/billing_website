@@ -45,7 +45,7 @@ const Sidebar = ({ open, onNavigate, onLogout }) => (
         <Icon name="logout" size={18} />
         <span>Log out</span>
       </button>
-      <span className={styles.version}>LEDGERLY · DEMO WORKSPACE</span>
+      <span className={styles.version}>LEDGERLY · BILLING WORKSPACE</span>
     </div>
   </aside>
 );

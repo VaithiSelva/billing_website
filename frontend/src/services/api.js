@@ -1,5 +1,3 @@
-const DEMO_EMAIL = "admin@gmail.com";
-const DEMO_PASSWORD = "Admin@123";
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "");
 export const apiConfigured = Boolean(API_BASE_URL);
 
@@ -34,38 +32,66 @@ export const apiRequest = async (path, options = {}) => {
 };
 
 export const submitRequest = async (url, values) => {
-  if (apiConfigured) {
-    const result = await apiRequest(url, {
-      method: "POST",
-      body: JSON.stringify(values),
-    });
-    return result?.user || result;
-  }
-
-  if (url !== "/login") {
-    throw new Error(`No demo API is configured for ${url}.`);
-  }
-  await new Promise((resolve) => window.setTimeout(resolve, 450));
-
-  if (values.email !== DEMO_EMAIL || values.password !== DEMO_PASSWORD) {
-    throw new Error("The email or password is incorrect. Please try again.");
-  }
-
-  return {
-    id: "demo-admin",
-    name: "Admin User",
-    email: DEMO_EMAIL,
-    role: "Administrator",
-  };
+  const result = await apiRequest(url, {
+    method: "POST",
+    body: JSON.stringify(values),
+  });
+  return result?.user || result;
 };
 
-export const fetchBillsRequest = async () => {
-  const result = await apiRequest("/bills");
+export const restoreSessionRequest = async () => {
+  const result = await apiRequest("/auth/session");
+  return result?.user || result;
+};
+
+export const logoutRequest = () => apiRequest("/logout", { method: "POST" });
+
+export const fetchBillsRequest = async (filters = {}) => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== "" && value != null) params.set(key, String(value));
+  }
+  const query = params.size ? `?${params.toString()}` : "";
+  const result = await apiRequest(`/bills${query}`);
   const bills = Array.isArray(result) ? result : result?.bills;
   if (!Array.isArray(bills)) {
     throw new Error("The bills API response must contain a bills array.");
   }
+  return {
+    bills,
+    pagination: result?.pagination || { page: 1, limit: bills.length, total: bills.length, pages: 1 },
+  };
+};
+
+export const fetchAllBillsRequest = async (filters = {}) => {
+  const bills = [];
+  let page = 1;
+  let pages = 1;
+  do {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (value !== "" && value != null) params.set(key, String(value));
+    }
+    params.set("page", String(page));
+    params.set("limit", "100");
+    const result = await apiRequest(`/bills/export?${params.toString()}`);
+    if (!Array.isArray(result?.bills) || !result?.pagination) {
+      throw new Error("The invoice export API response is invalid.");
+    }
+    bills.push(...result.bills);
+    pages = result.pagination.pages;
+    page += 1;
+  }
+  while (page <= pages);
   return bills;
+};
+
+export const fetchDashboardSummaryRequest = async () => {
+  const result = await apiRequest("/dashboard/summary");
+  if (!result?.summary) {
+    throw new Error("The dashboard summary API response is invalid.");
+  }
+  return result.summary;
 };
 
 export const createBillRequest = async (bill) => {
