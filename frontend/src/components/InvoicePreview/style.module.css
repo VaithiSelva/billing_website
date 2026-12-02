@@ -1,0 +1,314 @@
+.invoice {
+  display: flex;
+  width: min(100%, 794px);
+  min-height: 1123px;
+  flex-direction: column;
+  gap: 30px;
+  margin: 0 auto;
+  padding: 58px 56px 42px;
+  border: 1px solid #e1e8e6;
+  background: #fff;
+  color: #1b2c3a;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #dfe7e5;
+}
+
+.shop {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.logo {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: #1b5b53;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.shopDetails {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  color: #687984;
+  font-size: 10px;
+}
+
+.shopName {
+  margin: 0 0 2px;
+  color: #1b2c3a;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.shopDetails i {
+  padding: 0 3px;
+  font-style: normal;
+}
+
+.invoiceMeta {
+  display: grid;
+  min-width: 150px;
+  justify-items: end;
+  gap: 7px;
+  text-align: right;
+}
+
+.invoiceTitle {
+  margin-bottom: 3px;
+  color: #1b5b53;
+  font-size: 18px;
+  text-transform: uppercase;
+}
+
+.invoiceMeta > div {
+  display: grid;
+  gap: 2px;
+}
+
+.invoiceMeta > div span,
+.customer > span,
+.customerName > span,
+.customerPhone > span,
+.customerAddress > span {
+  color: #687984;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.invoiceMeta > div strong {
+  color: #1b2c3a;
+  font-size: 11px;
+}
+
+.customer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.8fr);
+  gap: 13px 20px;
+  padding: 18px 20px;
+  border: 1px solid #e4ece9;
+  border-radius: 10px;
+  background: #f3f8f6;
+}
+
+.sectionLabel {
+  margin: 0;
+  color: #1b5b53;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.customer > .sectionLabel {
+  grid-column: 1 / -1;
+}
+
+.customerName,
+.customerPhone,
+.customerAddress {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.customerName strong,
+.customerPhone strong,
+.customerAddress strong {
+  color: #1b2c3a;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.customerAddress {
+  grid-column: 1 / -1;
+}
+
+.items {
+  display: grid;
+  gap: 10px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.productColumn { width: 37%; }
+.rateColumn { width: 16%; }
+.weightColumn { width: 15%; }
+.bagsColumn { width: 10%; }
+.amountColumn { width: 22%; }
+
+.table th {
+  padding: 11px 8px;
+  background: #1b5b53;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.table th:first-child {
+  border-radius: 8px 0 0 8px;
+  text-align: left;
+}
+
+.table th:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.table td {
+  padding: 13px 8px;
+  border-bottom: 1px solid #dfe7e5;
+  color: #253746;
+  font-size: 11px;
+  text-align: right;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.table td:first-child {
+  text-align: left;
+}
+
+.lineAmount {
+  font-weight: 700;
+}
+
+.summary {
+  display: grid;
+  width: min(100%, 420px);
+  gap: 10px;
+  align-self: flex-end;
+  margin-top: auto;
+  padding: 16px;
+  border: 1px solid #e4ece9;
+  border-radius: 10px;
+  background: #f3f8f6;
+}
+
+.summaryRow,
+.payable {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.summaryRow {
+  color: #687984;
+  font-size: 10px;
+}
+
+.summaryRow strong {
+  color: #1b2c3a;
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.payable {
+  min-height: 46px;
+  margin-top: 2px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: #1b5b53;
+  color: #fff;
+  font-size: 11px;
+}
+
+.payable strong:last-child {
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #dfe7e5;
+  color: #687984;
+  font-size: 9px;
+}
+
+@media (max-width: 600px) {
+  .invoice {
+    min-height: 0;
+    gap: 22px;
+    padding: 24px 16px;
+    font-size: 10px;
+  }
+
+  .header {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding-bottom: 18px;
+  }
+
+  .logo {
+    width: 42px;
+    height: 42px;
+  }
+
+  .shopName {
+    font-size: 16px;
+  }
+
+  .invoiceMeta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: start;
+    width: 100%;
+    text-align: left;
+  }
+
+  .invoiceTitle {
+    grid-column: 1 / -1;
+  }
+
+  .invoiceMeta > div {
+    justify-items: start;
+  }
+
+  .customer {
+    grid-template-columns: minmax(0, 1fr) minmax(115px, 0.8fr);
+    gap: 11px 12px;
+    padding: 14px;
+  }
+
+  .table th {
+    padding: 9px 4px;
+    font-size: 8px;
+  }
+
+  .table td {
+    padding: 10px 4px;
+    font-size: 9px;
+  }
+
+  .summary {
+    width: 100%;
+    padding: 12px;
+  }
+}

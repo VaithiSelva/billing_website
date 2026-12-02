@@ -1,0 +1,66 @@
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import Button from "../../components/Button/Button";
+import Card from "../../components/Card/Card";
+import Heading from "../../components/Heading/Heading";
+import Icon from "../../components/Icon/Icon";
+import Modal from "../../components/Modal/Modal";
+import Text from "../../components/Text/Text";
+import { deleteAllBills } from "../../redux/billSlice";
+import styles from "./style.module.css";
+
+const DeleteAllBillsPage = () => {
+  const dispatch = useDispatch();
+  const bills = useSelector((state) => state.bills.bills);
+  const [confirming, setConfirming] = useState(false);
+
+  const confirmDelete = () => {
+    dispatch(deleteAllBills());
+    setConfirming(false);
+  };
+
+  return (
+    <div className={styles.page}>
+      <section className={styles.heading}>
+        <span className={styles.icon}><Icon name="trash" size={24} /></span>
+        <div><Heading>Manage bill records</Heading><Text>Review your current bill count before choosing a bulk action.</Text></div>
+      </section>
+
+      <Card className={styles.countCard}>
+        <div>
+          <span className={styles.label}>Total bills in workspace</span>
+          <strong className={styles.count}>{bills.length}</strong>
+          <span className={styles.helper}>This includes every saved customer invoice.</span>
+        </div>
+        <span className={styles.receipt}><Icon name="receipt" size={30} /></span>
+      </Card>
+
+      <Card className={styles.warning}>
+        <div className={styles.warningIcon}><Icon name="trash" size={20} /></div>
+        <div className={styles.warningCopy}>
+          <Heading as="h3">Delete all bills</Heading>
+          <Text>This action permanently removes every bill from the current workspace. You’ll be asked to confirm before anything is deleted.</Text>
+        </div>
+        <Button variant="danger" disabled={!bills.length} onClick={() => setConfirming(true)}>
+          Delete all bills
+        </Button>
+      </Card>
+
+      {!bills.length && <Text className={styles.empty}>There are no bills in this workspace.</Text>}
+
+      {confirming && (
+        <Modal title="Delete all bills?" onClose={() => setConfirming(false)} size="small">
+          <div className={styles.confirm}>
+            <Text>You’re about to permanently delete <strong>{bills.length} {bills.length === 1 ? "bill" : "bills"}</strong>. This cannot be undone.</Text>
+            <div className={styles.actions}>
+              <Button variant="secondary" onClick={() => setConfirming(false)}>Keep bills</Button>
+              <Button variant="danger" onClick={confirmDelete}>Yes, delete all</Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+};
+
+export default DeleteAllBillsPage;

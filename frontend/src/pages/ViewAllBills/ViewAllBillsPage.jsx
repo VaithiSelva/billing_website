@@ -1,0 +1,200 @@
+import { useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Field, formValueSelector, reduxForm } from "redux-form";
+import Button from "../../components/Button/Button";
+import Card from "../../components/Card/Card";
+import FieldInput from "../../components/Field/Field";
+import Heading from "../../components/Heading/Heading";
+import Icon from "../../components/Icon/Icon";
+import Modal from "../../components/Modal/Modal";
+import Table from "../../components/Table/Table";
+import BillFormFields from "../../components/BillFormFields/BillFormFields";
+import Text from "../../components/Text/Text";
+import { deleteBill, updateBill } from "../../redux/billSlice";
+import { formatCurrency, formatDate } from "../../utils/format";
+import validateBill from "../../utils/validateBill";
+import styles from "./style.module.css";
+
+const selectFilters = formValueSelector("billFilters");
+const selectEditProducts = formValueSelector("editBill");
+
+const BillEditorView = ({ bill, onClose, handleSubmit, invalid }) => {
+  const dispatch = useDispatch();
+  const products = useSelector((state) => selectEditProducts(state, "products") || []);
+  const total = products.reduce(
+    (sum, product) => sum + (Number(product?.price) || 0)
+      * (Number(product?.weight) || 1) * (Number(product?.bags ?? product?.quantity) || 1),
+    0,
+  );
+  const submit = (values) => {
+    const billTotal = values.products.reduce(
+      (sum, product) => sum + Number(product.price) * Number(product.weight) * Number(product.bags),
+      0,
+    );
+    dispatch(updateBill({
+      id: bill.id,
+      customerName: values.customerName.trim(),
+      customerAddress: values.customerAddress.trim(),
+      customerPhone: values.customerPhone.trim(),
+      date: values.date,
+      products: values.products.map((product) => ({
+        productName: product.productName.trim(),
+        weight: Number(product.weight),
+        bags: Number(product.bags),
+        price: Number(product.price),
+        rate: Number(product.price),
+        amount: Number(product.weight) * Number(product.bags) * Number(product.price),
+      })),
+      previousPending: Number(values.previousPending) || 0,
+      currentBillAmount: billTotal,
+      totalPayable: (Number(values.previousPending) || 0) + billTotal,
+      subtotal: billTotal,
+      total: billTotal,
+    }));
+    onClose();
+  };
+
+  return (
+    <form className={styles.editForm} onSubmit={handleSubmit(submit)} noValidate>
+      <BillFormFields />
+      <div className={styles.editTotal}><span>Grand total</span><strong>{formatCurrency(total)}</strong></div>
+      <div className={styles.modalActions}>
+        <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+        <Button type="submit" disabled={invalid}><Icon name="check" size={16} /> Save changes</Button>
+      </div>
+    </form>
+  );
+};
+
+const BillEditor = reduxForm({
+  form: "editBill",
+  enableReinitialize: true,
+  validate: validateBill,
+})(BillEditorView);
+
+const ViewAllBillsPageView = () => {
+  const dispatch = useDispatch();
+  const bills = useSelector((state) => state.bills.bills);
+  const search = useSelector((state) => selectFilters(state, "search") || "");
+  const date = useSelector((state) => selectFilters(state, "date") || "");
+  const [viewBill, setViewBill] = useState(null);
+  const [editBill, setEditBill] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+
+  const filteredBills = useMemo(() => bills.filter((bill) => {
+    const query = search.toLowerCase().trim();
+    const matchesQuery = !query
+      || bill.id.toLowerCase().includes(query)
+      || bill.customerName.toLowerCase().includes(query)
+      || bill.customerPhone.toLowerCase().includes(query);
+    const matchesDate = !date || bill.date === date;
+    return matchesQuery && matchesDate;
+  }), [bills, search, date]);
+
+  const columns = [
+    { key: "id", label: "Bill number", render: (bill) => <strong className={styles.billId}>{bill.id}</strong> },
+    { key: "customerName", label: "Customer", render: (bill) => <div className={styles.customer}><strong>{bill.customerName}</strong><span>{bill.customerPhone}</span></div> },
+    { key: "date", label: "Date", render: (bill) => formatDate(bill.date) },
+    { key: "products", label: "Items", render: (bill) => `${bill.products.length} ${bill.products.length === 1 ? "item" : "items"}` },
+    { key: "total", label: "Amount", render: (bill) => <strong>{formatCurrency(bill.total)}</strong> },
+    {
+      key: "actions",
+      label: "Actions",
+      render: (bill) => (
+        <div className={styles.rowActions}>
+          <button type="button" aria-label={`View ${bill.id}`} title="View bill" onClick={() => setViewBill(bill)}><Icon name="view" size={17} /></button>
+          <button type="button" aria-label={`Edit ${bill.id}`} title="Edit bill" onClick={() => setEditBill(bill)}><Icon name="edit" size={17} /></button>
+          <button type="button" aria-label={`Delete ${bill.id}`} title="Delete bill" onClick={() => setDeleteTarget(bill)}><Icon name="trash" size={17} /></button>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.intro}>
+        <div><Heading>All bills</Heading><Text>{bills.length} invoice{bills.length === 1 ? "" : "s"} in your workspace</Text></div>
+      </div>
+      <Card className={styles.listCard}>
+        <div className={styles.filters}>
+          <div className={styles.search}>
+            <Icon name="search" size={18} />
+            <Field name="search" component={FieldInput} type="search" placeholder="Search bills or customers" label="Search bills" />
+          </div>
+          <div className={styles.dateFilter}>
+            <Icon name="calendar" size={17} />
+            <Field name="date" component={FieldInput} type="date" label="Filter by date" />
+          </div>
+        </div>
+        <Table columns={columns} rows={filteredBills} emptyMessage="No bills match your search." />
+      </Card>
+
+      {viewBill && (
+        <Modal title={`Bill ${viewBill.id}`} onClose={() => setViewBill(null)} size="large">
+          <BillDetails bill={viewBill} />
+        </Modal>
+      )}
+      {editBill && (
+        <Modal title={`Edit ${editBill.id}`} onClose={() => setEditBill(null)} size="large">
+          <BillEditor
+            bill={editBill}
+            initialValues={{
+              ...editBill,
+              customerAddress: editBill.customerAddress || "",
+              previousPending: Number(editBill.previousPending) || 0,
+              products: editBill.products.map((product) => ({
+                ...product,
+                weight: product.weight ?? 1,
+                bags: product.bags ?? product.quantity ?? 1,
+                price: product.price ?? product.rate ?? 0,
+              })),
+            }}
+            onClose={() => setEditBill(null)}
+          />
+        </Modal>
+      )}
+      {deleteTarget && (
+        <Modal title="Delete this bill?" onClose={() => setDeleteTarget(null)} size="small">
+          <Text className={styles.confirmText}>This will permanently remove bill <strong>{deleteTarget.id}</strong> from this workspace.</Text>
+          <div className={styles.modalActions}>
+            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
+            <Button variant="danger" onClick={() => { dispatch(deleteBill(deleteTarget.id)); setDeleteTarget(null); }}>Delete bill</Button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+};
+
+const BillDetails = ({ bill }) => (
+  <div className={styles.details}>
+    <div className={styles.detailGrid}>
+      <div><span>Customer</span><strong>{bill.customerName}</strong></div>
+      <div><span>Customer address</span><strong>{bill.customerAddress || "—"}</strong></div>
+      <div><span>Phone number</span><strong>{bill.customerPhone}</strong></div>
+      <div><span>Bill date</span><strong>{formatDate(bill.date)}</strong></div>
+    </div>
+    <div className={styles.detailItems}>
+      {bill.products.map((product, index) => (
+        <div className={styles.detailItem} key={`${product.productName}-${index}`}>
+          <span>{product.productName}<small>
+            Rate {formatCurrency(product.price ?? product.rate)} · {product.weight ?? 1} weight × {product.bags ?? product.quantity ?? 1} bags
+          </small></span>
+          <strong>{formatCurrency(product.amount ?? (Number(product.price ?? product.rate) || 0) * (Number(product.weight) || 1) * (Number(product.bags ?? product.quantity) || 1))}</strong>
+        </div>
+      ))}
+    </div>
+    <div className={styles.detailTotal}>
+      <span>Previous pending</span><strong>{formatCurrency(bill.previousPending)}</strong>
+      <span>Current bill</span><strong>{formatCurrency(bill.currentBillAmount ?? bill.total)}</strong>
+      <span>Total amount payable</span><strong>{formatCurrency(bill.totalPayable ?? bill.total)}</strong>
+    </div>
+  </div>
+);
+
+const ViewAllBillsPage = reduxForm({
+  form: "billFilters",
+  initialValues: { search: "", date: "" },
+})(ViewAllBillsPageView);
+
+export default ViewAllBillsPage;

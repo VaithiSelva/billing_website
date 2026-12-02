@@ -1,0 +1,156 @@
+.createPage,
+.previewPage,
+.limitPage {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.page > section {
+  padding: clamp(var(--space-4), 3vw, var(--space-8));
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-3) var(--space-8);
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+}
+
+.totals strong {
+  color: var(--color-ink);
+  text-align: right;
+}
+
+.totals .grandLabel,
+.totals .grandTotal {
+  margin-top: var(--space-2);
+  color: var(--color-ink);
+  font-size: var(--font-lg);
+  font-weight: 750;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.previewHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.previewHeading h2,
+.limitCard h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-2xl);
+  letter-spacing: -0.035em;
+}
+
+.previewHeading p,
+.limitCard p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+  line-height: 1.6;
+}
+
+.previewStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-success);
+  background: var(--color-success-soft);
+  font-size: var(--font-xs);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.previewCard {
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(var(--space-3), 2vw, var(--space-5));
+}
+
+.previewActions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.limitPage {
+  min-height: 50vh;
+  place-items: center;
+}
+
+.limitCard {
+  width: min(100%, 700px);
+  padding: clamp(var(--space-5), 5vw, var(--space-10));
+}
+
+.limitIcon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-5);
+  place-items: center;
+  border-radius: var(--radius-md);
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+}
+
+.limitCard .actions {
+  justify-content: flex-start;
+}
+
+.limitMessage {
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+  line-height: 1.7;
+}
+
+.error {
+  margin: var(--space-3) 0 0;
+  color: var(--color-danger);
+  font-size: var(--font-sm);
+}
+
+@media (max-width: 600px) {
+  .previewHeading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .previewHeading h2,
+  .limitCard h2 {
+    font-size: var(--font-xl);
+  }
+
+  .actions,
+  .previewActions {
+    flex-direction: column-reverse;
+  }
+
+  .actions button,
+  .previewActions button {
+    width: 100%;
+  }
+
+  .limitCard .actions {
+    flex-direction: column;
+  }
+}
