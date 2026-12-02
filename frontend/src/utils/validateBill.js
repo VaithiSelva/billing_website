@@ -6,6 +6,13 @@ const validateBill = (values) => {
   if (!values.date) errors.date = "Bill date is required.";
   if (!values.products?.length) errors.products = { _error: "Add at least one product." };
   if (Number(values.previousPending) < 0) errors.previousPending = "Amount cannot be negative.";
+  if (
+    values.transportCharge !== "" &&
+    values.transportCharge != null &&
+    (!Number.isFinite(Number(values.transportCharge)) || Number(values.transportCharge) < 0)
+  ) {
+    errors.transportCharge = "Enter a valid transport charge.";
+  }
 
   values.products?.forEach((product, index) => {
     if (!product?.productName?.trim()) {

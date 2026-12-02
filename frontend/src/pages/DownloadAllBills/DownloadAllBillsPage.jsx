@@ -7,6 +7,7 @@ import Icon from "../../components/Icon/Icon";
 import Table from "../../components/Table/Table";
 import Text from "../../components/Text/Text";
 import { formatCurrency, formatDate } from "../../utils/format";
+import { getInvoiceTotals } from "../../utils/invoiceData";
 import { downloadBillsZip, downloadInvoicePdf } from "../../utils/invoicePdf";
 import styles from "./style.module.css";
 
@@ -40,7 +41,7 @@ const DownloadAllBillsPage = () => {
     { key: "id", label: "Bill number", render: (bill) => <strong className={styles.billId}>{bill.id}</strong> },
     { key: "customerName", label: "Customer", render: (bill) => bill.customerName },
     { key: "date", label: "Date", render: (bill) => formatDate(bill.date) },
-    { key: "total", label: "Amount", render: (bill) => <strong>{formatCurrency(bill.total)}</strong> },
+    { key: "total", label: "Amount", render: (bill) => <strong>{formatCurrency(getInvoiceTotals(bill).payable)}</strong> },
     {
       key: "download",
       label: "PDF",

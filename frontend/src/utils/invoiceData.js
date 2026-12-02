@@ -20,10 +20,14 @@ export const getInvoiceProductDetails = (product) => {
 export const getInvoiceTotals = (bill) => {
   const previous = Number(bill.previousPending) || 0;
   const current = Number(bill.currentBillAmount ?? bill.total) || 0;
+  const transport = Number(bill.transportCharge) || 0;
 
   return {
     previous,
     current,
-    payable: Number(bill.totalPayable ?? previous + current) || 0,
+    transport,
+    payable: bill.totalPayable == null
+      ? previous + current + transport
+      : Number(bill.totalPayable) || 0,
   };
 };

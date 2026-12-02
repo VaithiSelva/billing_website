@@ -1,10 +1,10 @@
 import { getInvoiceProductDetails } from "./invoiceData";
 
 export const formatCurrency = (amount) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(Number(amount) || 0);
+  `Rs. ${new Intl.NumberFormat("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(amount) || 0)}`;
 
 export const formatDate = (date) => {
   if (!date) return "—";

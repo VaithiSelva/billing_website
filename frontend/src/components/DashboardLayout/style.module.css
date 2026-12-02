@@ -13,6 +13,26 @@
   padding: var(--space-8);
 }
 
+.requestError {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid #b91c1c;
+  color: #7f1d1d;
+}
+
+.requestError button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .scrim {
   display: none;
 }

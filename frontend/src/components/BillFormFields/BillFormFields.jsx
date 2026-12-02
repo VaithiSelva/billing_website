@@ -49,6 +49,7 @@ const BillFormFields = () => (
     <FieldArray name="products" component={ProductRows} />
     <section className={styles.pending}>
       <Field name="previousPending" component={FieldInput} type="number" min="0" step="0.01" label="Previous pending amount" placeholder="0.00" />
+      <Field name="transportCharge" component={FieldInput} type="number" min="0" step="0.01" label="Transport charge" placeholder="0.00" />
     </section>
   </div>
 );

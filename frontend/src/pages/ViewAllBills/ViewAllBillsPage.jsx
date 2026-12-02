@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Field, formValueSelector, reduxForm } from "redux-form";
+import { Field, formValueSelector, reduxForm, SubmissionError } from "redux-form";
 import Button from "../../components/Button/Button";
 import Card from "../../components/Card/Card";
 import FieldInput from "../../components/Field/Field";
@@ -12,26 +12,31 @@ import BillFormFields from "../../components/BillFormFields/BillFormFields";
 import Text from "../../components/Text/Text";
 import { deleteBill, updateBill } from "../../redux/billSlice";
 import { formatCurrency, formatDate } from "../../utils/format";
+import { getInvoiceTotals } from "../../utils/invoiceData";
 import validateBill from "../../utils/validateBill";
 import styles from "./style.module.css";
 
 const selectFilters = formValueSelector("billFilters");
 const selectEditProducts = formValueSelector("editBill");
 
-const BillEditorView = ({ bill, onClose, handleSubmit, invalid }) => {
+const BillEditorView = ({ bill, onClose, handleSubmit, invalid, submitting, error }) => {
   const dispatch = useDispatch();
   const products = useSelector((state) => selectEditProducts(state, "products") || []);
-  const total = products.reduce(
+  const productTotal = products.reduce(
     (sum, product) => sum + (Number(product?.price) || 0)
       * (Number(product?.weight) || 1) * (Number(product?.bags ?? product?.quantity) || 1),
     0,
   );
-  const submit = (values) => {
+  const previousPending = Number(useSelector((state) => selectEditProducts(state, "previousPending"))) || 0;
+  const transportCharge = Number(useSelector((state) => selectEditProducts(state, "transportCharge"))) || 0;
+  const total = productTotal + previousPending + transportCharge;
+  const submit = async (values) => {
     const billTotal = values.products.reduce(
       (sum, product) => sum + Number(product.price) * Number(product.weight) * Number(product.bags),
       0,
     );
-    dispatch(updateBill({
+    const transportCharge = Number(values.transportCharge) || 0;
+    const updatedBill = {
       id: bill.id,
       customerName: values.customerName.trim(),
       customerAddress: values.customerAddress.trim(),
@@ -46,21 +51,30 @@ const BillEditorView = ({ bill, onClose, handleSubmit, invalid }) => {
         amount: Number(product.weight) * Number(product.bags) * Number(product.price),
       })),
       previousPending: Number(values.previousPending) || 0,
+      transportCharge,
       currentBillAmount: billTotal,
-      totalPayable: (Number(values.previousPending) || 0) + billTotal,
+      totalPayable: (Number(values.previousPending) || 0) + transportCharge + billTotal,
       subtotal: billTotal,
       total: billTotal,
-    }));
-    onClose();
+    };
+    try {
+      await dispatch(updateBill(updatedBill)).unwrap();
+      onClose();
+    } catch (requestError) {
+      throw new SubmissionError({
+        _error: requestError instanceof Error ? requestError.message : String(requestError),
+      });
+    }
   };
 
   return (
     <form className={styles.editForm} onSubmit={handleSubmit(submit)} noValidate>
       <BillFormFields />
       <div className={styles.editTotal}><span>Grand total</span><strong>{formatCurrency(total)}</strong></div>
+      {error && <Text role="alert">{error}</Text>}
       <div className={styles.modalActions}>
         <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-        <Button type="submit" disabled={invalid}><Icon name="check" size={16} /> Save changes</Button>
+        <Button type="submit" disabled={invalid} loading={submitting}><Icon name="check" size={16} /> Save changes</Button>
       </div>
     </form>
   );
@@ -80,6 +94,21 @@ const ViewAllBillsPageView = () => {
   const [viewBill, setViewBill] = useState(null);
   const [editBill, setEditBill] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+
+  const confirmDelete = async () => {
+    setDeleteError("");
+    setDeleting(true);
+    try {
+      await dispatch(deleteBill(deleteTarget.id)).unwrap();
+      setDeleteTarget(null);
+    } catch (requestError) {
+      setDeleteError(requestError instanceof Error ? requestError.message : String(requestError));
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const filteredBills = useMemo(() => bills.filter((bill) => {
     const query = search.toLowerCase().trim();
@@ -96,7 +125,7 @@ const ViewAllBillsPageView = () => {
     { key: "customerName", label: "Customer", render: (bill) => <div className={styles.customer}><strong>{bill.customerName}</strong><span>{bill.customerPhone}</span></div> },
     { key: "date", label: "Date", render: (bill) => formatDate(bill.date) },
     { key: "products", label: "Items", render: (bill) => `${bill.products.length} ${bill.products.length === 1 ? "item" : "items"}` },
-    { key: "total", label: "Amount", render: (bill) => <strong>{formatCurrency(bill.total)}</strong> },
+    { key: "total", label: "Amount", render: (bill) => <strong>{formatCurrency(getInvoiceTotals(bill).payable)}</strong> },
     {
       key: "actions",
       label: "Actions",
@@ -142,6 +171,7 @@ const ViewAllBillsPageView = () => {
               ...editBill,
               customerAddress: editBill.customerAddress || "",
               previousPending: Number(editBill.previousPending) || 0,
+              transportCharge: Number(editBill.transportCharge) || 0,
               products: editBill.products.map((product) => ({
                 ...product,
                 weight: product.weight ?? 1,
@@ -156,9 +186,10 @@ const ViewAllBillsPageView = () => {
       {deleteTarget && (
         <Modal title="Delete this bill?" onClose={() => setDeleteTarget(null)} size="small">
           <Text className={styles.confirmText}>This will permanently remove bill <strong>{deleteTarget.id}</strong> from this workspace.</Text>
+          {deleteError && <Text role="alert">{deleteError}</Text>}
           <div className={styles.modalActions}>
             <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-            <Button variant="danger" onClick={() => { dispatch(deleteBill(deleteTarget.id)); setDeleteTarget(null); }}>Delete bill</Button>
+            <Button variant="danger" loading={deleting} onClick={confirmDelete}>Delete bill</Button>
           </div>
         </Modal>
       )}
@@ -187,6 +218,7 @@ const BillDetails = ({ bill }) => (
     <div className={styles.detailTotal}>
       <span>Previous pending</span><strong>{formatCurrency(bill.previousPending)}</strong>
       <span>Current bill</span><strong>{formatCurrency(bill.currentBillAmount ?? bill.total)}</strong>
+      <span>Transport charge</span><strong>{formatCurrency(bill.transportCharge)}</strong>
       <span>Total amount payable</span><strong>{formatCurrency(bill.totalPayable ?? bill.total)}</strong>
     </div>
   </div>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { formValueSelector, initialize, reduxForm } from "redux-form";
@@ -21,6 +21,7 @@ const emptyProducts = [];
 const initialBillValues = {
   date: new Date().toISOString().slice(0, 10),
   previousPending: 0,
+  transportCharge: 0,
   products: [{ productName: "", weight: 1, bags: 1, price: "" }],
 };
 
@@ -33,8 +34,9 @@ const CreateBillFormView = ({ handleSubmit, reset, invalid, onGenerated, submitt
     0,
   );
   const previousPending = useSelector((state) => Number(selectBillForm(state, "previousPending")) || 0);
+  const transportCharge = useSelector((state) => Number(selectBillForm(state, "transportCharge")) || 0);
 
-  const onSubmit = (values) => {
+  const onSubmit = async (values) => {
     const currentAmount = values.products.reduce(
       (sum, product) => sum + Number(product.price) * Number(product.weight) * Number(product.bags),
       0,
@@ -58,13 +60,14 @@ const CreateBillFormView = ({ handleSubmit, reset, invalid, onGenerated, submitt
         };
       }),
       previousPending: Number(values.previousPending) || 0,
+      transportCharge: Number(values.transportCharge) || 0,
       currentBillAmount: currentAmount,
-      totalPayable: (Number(values.previousPending) || 0) + currentAmount,
+      totalPayable: (Number(values.previousPending) || 0)
+        + (Number(values.transportCharge) || 0) + currentAmount,
       subtotal: currentAmount,
       total: currentAmount,
     };
-    const savedBill = dispatch(createBill(bill));
-    if (!savedBill) return;
+    const savedBill = await dispatch(createBill(bill)).unwrap();
     onGenerated(savedBill);
     reset();
   };
@@ -76,8 +79,9 @@ const CreateBillFormView = ({ handleSubmit, reset, invalid, onGenerated, submitt
         <div className={styles.totals}>
           <span>Current bill amount</span><strong>{formatCurrency(currentBillAmount)}</strong>
           <span>Previous pending</span><strong>{formatCurrency(previousPending)}</strong>
+          <span>Transport charge</span><strong>{formatCurrency(transportCharge)}</strong>
           <span className={styles.grandLabel}>Total amount payable</span>
-          <strong className={styles.grandTotal}>{formatCurrency(currentBillAmount + previousPending)}</strong>
+          <strong className={styles.grandTotal}>{formatCurrency(currentBillAmount + previousPending + transportCharge)}</strong>
         </div>
         <div className={styles.actions}>
           <Button type="button" variant="secondary" onClick={() => navigate("/dashboard")}>Cancel</Button>
@@ -102,7 +106,6 @@ const CreateBillPage = () => {
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);
-  const invoiceRef = useRef(null);
   const limitPromptOpen = bills.length >= MAX_BILLS && !downloadConfirmed && !limitPromptDismissed && !preview;
 
   useEffect(() => {
@@ -118,7 +121,7 @@ const CreateBillPage = () => {
     setError("");
     setDownloading(true);
     try {
-      await downloadInvoicePdf(preview, invoiceRef.current);
+      await downloadInvoicePdf(preview);
     } catch (downloadError) {
       setError(downloadError instanceof Error ? downloadError.message : String(downloadError));
     } finally {
@@ -161,7 +164,7 @@ const CreateBillPage = () => {
           <span className={styles.previewStatus}><Icon name="check" size={15} /> Bill saved</span>
         </div>
         <Card className={styles.previewCard}>
-          <InvoicePreview ref={invoiceRef} bill={preview} />
+          <InvoicePreview bill={preview} />
           <div className={styles.previewActions}>
             <Button variant="secondary" onClick={() => setPreview(null)}>Create another bill</Button>
             <Button size="large" loading={downloading} onClick={handleDownload}>

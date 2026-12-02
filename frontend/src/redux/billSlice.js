@@ -1,4 +1,12 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, isAnyOf } from "@reduxjs/toolkit";
+import {
+  apiConfigured,
+  createBillRequest,
+  deleteAllBillsRequest,
+  deleteBillRequest,
+  fetchBillsRequest,
+  updateBillRequest,
+} from "../services/api";
 
 export const MAX_BILLS = 50;
 
@@ -56,39 +64,13 @@ const sampleBills = [
   },
 ];
 
-const billSlice = createSlice({
-  name: "bills",
-  initialState: { bills: sampleBills, downloadConfirmed: false, nextInvoiceNumber: 1 },
-  reducers: {
-    addBill: (state, action) => {
-      if (state.bills.length >= MAX_BILLS) return;
-      state.bills.unshift(action.payload);
-      state.downloadConfirmed = false;
-      state.nextInvoiceNumber += 1;
-    },
-    updateBill: (state, action) => {
-      const index = state.bills.findIndex((bill) => bill.id === action.payload.id);
-      if (index !== -1) {
-        state.bills[index] = { ...state.bills[index], ...action.payload };
-      }
-    },
-    deleteBill: (state, action) => {
-      state.bills = state.bills.filter((bill) => bill.id !== action.payload);
-    },
-    deleteAllBills: (state) => {
-      state.bills = [];
-    },
-    confirmBillsDownloaded: (state) => {
-      state.downloadConfirmed = true;
-    },
-  },
-});
+export const fetchBills = createAsyncThunk("bills/fetch", fetchBillsRequest);
 
-export const { addBill, updateBill, deleteBill, deleteAllBills, confirmBillsDownloaded } = billSlice.actions;
-
-export const createBill = (bill) => (dispatch, getState) => {
+export const createBill = createAsyncThunk("bills/create", async (bill, { getState }) => {
   const { bills, nextInvoiceNumber } = getState().bills;
-  if (bills.length >= MAX_BILLS) return null;
+  if (bills.length >= MAX_BILLS) {
+    throw new Error("The maximum limit of 50 bills has been reached.");
+  }
 
   let invoiceNumber = nextInvoiceNumber || 1;
   let id = `INV-${String(invoiceNumber).padStart(3, "0")}`;
@@ -97,9 +79,103 @@ export const createBill = (bill) => (dispatch, getState) => {
     id = `INV-${String(invoiceNumber).padStart(3, "0")}`;
   }
 
-  const createdBill = { ...bill, id };
-  dispatch(addBill(createdBill));
-  return createdBill;
-};
+  const billWithId = { ...bill, id };
+  if (!apiConfigured) return billWithId;
+  const savedBill = await createBillRequest(billWithId);
+  return { ...billWithId, ...(savedBill || {}) };
+});
 
+export const updateBill = createAsyncThunk("bills/update", async (bill, { getState }) => {
+  if (!apiConfigured) return bill;
+  const savedBill = await updateBillRequest(bill);
+  const existingBill = getState().bills.bills.find((item) => item.id === bill.id);
+  return { ...existingBill, ...bill, ...(savedBill || {}) };
+});
+
+export const deleteBill = createAsyncThunk("bills/delete", async (id) => {
+  if (apiConfigured) await deleteBillRequest(id);
+  return id;
+});
+
+export const deleteAllBills = createAsyncThunk("bills/deleteAll", async () => {
+  if (apiConfigured) await deleteAllBillsRequest();
+});
+
+const billSlice = createSlice({
+  name: "bills",
+  initialState: {
+    bills: apiConfigured ? [] : sampleBills,
+    downloadConfirmed: false,
+    nextInvoiceNumber: 1,
+    loading: false,
+    error: "",
+  },
+  reducers: {
+    confirmBillsDownloaded: (state) => {
+      state.downloadConfirmed = true;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchBills.fulfilled, (state, action) => {
+        state.bills = action.payload;
+      })
+      .addCase(createBill.fulfilled, (state, action) => {
+        if (state.bills.length >= MAX_BILLS) return;
+        state.bills.unshift(action.payload);
+        state.downloadConfirmed = false;
+        state.nextInvoiceNumber += 1;
+      })
+      .addCase(updateBill.fulfilled, (state, action) => {
+        const index = state.bills.findIndex((bill) => bill.id === action.payload.id);
+        if (index !== -1) state.bills[index] = action.payload;
+      })
+      .addCase(deleteBill.fulfilled, (state, action) => {
+        state.bills = state.bills.filter((bill) => bill.id !== action.payload);
+      })
+      .addCase(deleteAllBills.fulfilled, (state) => {
+        state.bills = [];
+      })
+      .addMatcher(
+        isAnyOf(
+          fetchBills.pending,
+          createBill.pending,
+          updateBill.pending,
+          deleteBill.pending,
+          deleteAllBills.pending,
+        ),
+        (state) => {
+          state.loading = true;
+          state.error = "";
+        },
+      )
+      .addMatcher(
+        isAnyOf(
+          fetchBills.fulfilled,
+          createBill.fulfilled,
+          updateBill.fulfilled,
+          deleteBill.fulfilled,
+          deleteAllBills.fulfilled,
+        ),
+        (state) => {
+          state.loading = false;
+        },
+      )
+      .addMatcher(
+        isAnyOf(
+          fetchBills.rejected,
+          createBill.rejected,
+          updateBill.rejected,
+          deleteBill.rejected,
+          deleteAllBills.rejected,
+        ),
+        (state, action) => {
+          state.loading = false;
+          state.error = action.error.message || "The bill request failed.";
+        },
+      );
+  },
+});
+
+export const { confirmBillsDownloaded } = billSlice.actions;
 export default billSlice.reducer;

@@ -96,7 +96,10 @@
 }
 
 .pending {
-  max-width: 320px;
+  display: grid;
+  max-width: 520px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
 }
 
 @media (max-width: 920px) {
@@ -132,6 +135,10 @@
 }
 
 @media (max-width: 600px) {
+  .pending {
+    grid-template-columns: 1fr;
+  }
+
   .customerGrid {
     grid-template-columns: 1fr;
     gap: var(--space-4);

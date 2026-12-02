@@ -13,10 +13,20 @@ const DeleteAllBillsPage = () => {
   const dispatch = useDispatch();
   const bills = useSelector((state) => state.bills.bills);
   const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
 
-  const confirmDelete = () => {
-    dispatch(deleteAllBills());
-    setConfirming(false);
+  const confirmDelete = async () => {
+    setError("");
+    setDeleting(true);
+    try {
+      await dispatch(deleteAllBills()).unwrap();
+      setConfirming(false);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : String(requestError));
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -52,9 +62,10 @@ const DeleteAllBillsPage = () => {
         <Modal title="Delete all bills?" onClose={() => setConfirming(false)} size="small">
           <div className={styles.confirm}>
             <Text>You’re about to permanently delete <strong>{bills.length} {bills.length === 1 ? "bill" : "bills"}</strong>. This cannot be undone.</Text>
+            {error && <Text role="alert">{error}</Text>}
             <div className={styles.actions}>
               <Button variant="secondary" onClick={() => setConfirming(false)}>Keep bills</Button>
-              <Button variant="danger" onClick={confirmDelete}>Yes, delete all</Button>
+              <Button variant="danger" loading={deleting} onClick={confirmDelete}>Yes, delete all</Button>
             </div>
           </div>
         </Modal>

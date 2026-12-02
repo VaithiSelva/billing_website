@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../../redux/authSlice";
+import { fetchBills } from "../../redux/billSlice";
+import { apiConfigured } from "../../services/api";
 import Sidebar from "../Sidebar/Sidebar";
 import Header from "../Header/Header";
 import styles from "./style.module.css";
@@ -20,7 +22,13 @@ const DashboardLayout = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
+  const billsLoading = useSelector((state) => state.bills.loading);
+  const billsError = useSelector((state) => state.bills.error);
   const [title, description] = pageDetails[pathname] || pageDetails["/dashboard"];
+
+  useEffect(() => {
+    if (apiConfigured) dispatch(fetchBills());
+  }, [dispatch]);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -37,7 +45,16 @@ const DashboardLayout = () => {
       {menuOpen && <button className={styles.scrim} aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <div className={styles.main}>
         <Header title={title} description={description} user={user} onMenuClick={() => setMenuOpen(true)} />
-        <main className={styles.content}><Outlet /></main>
+        <main className={styles.content}>
+          {apiConfigured && billsLoading && <p role="status">Loading bills...</p>}
+          {apiConfigured && billsError && (
+            <div className={styles.requestError} role="alert">
+              <span>{billsError}</span>
+              <button type="button" onClick={() => dispatch(fetchBills())}>Retry</button>
+            </div>
+          )}
+          <Outlet />
+        </main>
       </div>
     </div>
   );
