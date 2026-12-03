@@ -24,7 +24,7 @@ if (!process.stdin.isTTY || !process.stdin.setRawMode) {
       return;
     }
     const salt = randomBytes(16);
-    const hash = await derive(password, salt, iterations, "sha256", 32);
+    const hash = await derive(password, salt, iterations, 32, "sha256");
     password = "";
     console.log(`pbkdf2-sha256$${iterations}$${salt.toString("base64")}$${hash.toString("base64")}`);
   };

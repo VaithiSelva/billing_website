@@ -8,9 +8,11 @@ const InvoicePreview = ({ bill }) => {
   return (
     <article className={styles.invoice} aria-label={`Invoice ${bill.id}`}>
       <header className={styles.header}>
-        <span className={styles.logo} aria-label="Logo placeholder">LOGO</span>
+        <span className={styles.logo}><img src={`${import.meta.env.BASE_URL}skr-vegetables-black-logo.png`} alt="SKR Vegetables logo" /></span>
         <div className={styles.shopDetails}>
           <h1 className={styles.shopName}>{invoiceShop.name}</h1>
+          <strong>{invoiceShop.businessName}</strong>
+          <span>{invoiceShop.tagline}</span>
           <span>{invoiceShop.address}</span>
           <span><strong>Mobile:</strong> {invoiceShop.mobile}</span>
         </div>

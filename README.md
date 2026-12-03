@@ -66,11 +66,10 @@ The local Worker listens at `http://127.0.0.1:8787`. Its D1 data is local Wrangl
 ```powershell
 cd frontend
 npm ci
-Copy-Item .env.example .env.development.local
 npm run dev
 ```
 
-The Vite development proxy sends `/api/*` to the local Worker. Open the Vite URL (normally `http://localhost:5173`). Sign in with the email and password configured in `api/.dev.vars`.
+In development, the frontend defaults to `/api`, and the Vite proxy sends `/api/*` to the local Worker. No frontend `.env` file is needed for local development. Open the Vite URL (normally `http://localhost:5173`). Sign in with the email and password configured in `api/.dev.vars`.
 
 ## Cloudflare deployment
 

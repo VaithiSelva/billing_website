@@ -1,4 +1,4 @@
-name = "ledgerly-billing-api"
+name = "billing-api"
 main = "src/index.js"
 compatibility_date = "2026-12-02"
 
@@ -8,6 +8,6 @@ COOKIE_SAME_SITE = "Lax"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "ledgerly-billing"
-database_id = "00000000-0000-4000-8000-000000000001"
+database_name = "billing_website"
+database_id = "11e0cb39-ce1b-4a0b-b552-b86454b0f1b0"
 migrations_dir = "migrations"

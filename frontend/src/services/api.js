@@ -1,4 +1,6 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "");
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "/api" : "")
+).replace(/\/+$/, "");
 export const apiConfigured = Boolean(API_BASE_URL);
 
 export const apiRequest = async (path, options = {}) => {
@@ -100,6 +102,14 @@ export const createBillRequest = async (bill) => {
     body: JSON.stringify(bill),
   });
   return result?.bill || result;
+};
+
+export const fetchBillRequest = async (id) => {
+  const result = await apiRequest(`/bills/${encodeURIComponent(id)}`);
+  if (!result?.bill) {
+    throw new Error("The invoice API response is invalid.");
+  }
+  return result.bill;
 };
 
 export const updateBillRequest = async (bill) => {

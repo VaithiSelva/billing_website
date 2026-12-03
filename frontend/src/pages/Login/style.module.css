@@ -45,10 +45,15 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  font-size: var(--font-lg);
-  font-weight: 750;
-  letter-spacing: -0.035em;
+  min-height: 54px;
+}
+
+.brandLogo {
+  display: block;
+  width: min(100%, 220px);
+  max-height: 92px;
+  object-fit: contain;
+  object-position: left center;
 }
 
 .brandIcon {

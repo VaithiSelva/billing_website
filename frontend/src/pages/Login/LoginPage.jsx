@@ -25,23 +25,25 @@ const LoginPage = () => {
       <div className={styles.loginLayout}>
         <section className={styles.intro}>
           <div className={styles.brand}>
-            <span className={styles.brandIcon}><Icon name="receipt" size={23} /></span>
-            <span>Ledgerly</span>
+            <img className={styles.brandLogo} src={`${import.meta.env.BASE_URL}skr-vegetables-white-logo.png`} alt="SKR Vegetables" />
           </div>
           <div className={styles.introCopy}>
-            <span className={styles.eyebrow}>BILLING, MADE BRIGHTER</span>
-            <Heading as="h1">Clarity for every transaction.</Heading>
-            <Text>One calm, considered workspace for invoices, sales, and the details that keep your business moving.</Text>
-            <div className={styles.trustLine}><span><Icon name="check" size={16} /></span> Everything in your business, in balance.</div>
+            <span className={styles.eyebrow}>ALL OVER INDIA</span>
+            <Heading as="h1">Billing Management</Heading>
+            <Text>SK RAMACHANDRA · Avudaiyanoor, Tenkasi - 627 808</Text>
+            <div className={styles.trustLine}>
+              <span><Icon name="check" size={16} /></span>
+              81241 21218 / 80728 19516 / 87609 09395
+            </div>
           </div>
-          <span className={styles.footerNote}>A smarter way to stay on top of every bill.</span>
+          <span className={styles.footerNote}>SKR Vegetables billing workspace</span>
         </section>
 
         <section className={styles.formPanel} aria-labelledby="login-title">
           <div className={styles.formHeader}>
             <span className={styles.welcome}>WELCOME BACK</span>
-            <Heading as="h2" id="login-title">Sign in to Ledgerly</Heading>
-            <Text>Enter your account details to continue.</Text>
+            <Heading as="h2" id="login-title">Billing Management</Heading>
+            <Text>Sign in to manage SKR Vegetables invoices.</Text>
           </div>
 
           <AsyncForm url="/login" onSuccess={handleSuccess}>

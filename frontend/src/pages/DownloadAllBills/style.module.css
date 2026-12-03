@@ -108,9 +108,42 @@
   gap: var(--space-3);
 }
 
+.dateExportCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  background: var(--color-panel);
+  box-shadow: none;
+}
+
+.dateExportCopy strong {
+  color: var(--color-ink);
+  font-size: var(--font-md);
+}
+
+.dateExportCopy p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--font-xs);
+}
+
+.dateDownloads > div {
+  width: 220px;
+}
+
+.dateDownloads button {
+  min-height: 46px;
+  white-space: nowrap;
+}
+
 .dateDownloads label {
   color: var(--color-muted);
   font-size: var(--font-xs);
+}
+
+.dateDownloads > div {
+  width: 220px;
 }
 
 .dateDownloads input {
@@ -155,9 +188,22 @@
     flex-direction: column;
   }
 
+  .dateExportCard {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
   .dateDownloads {
     align-items: stretch;
     flex-wrap: wrap;
+  }
+
+  .dateDownloads > div {
+    width: 100%;
+  }
+
+  .dateDownloads button {
+    width: 100%;
   }
 
   .pagination {

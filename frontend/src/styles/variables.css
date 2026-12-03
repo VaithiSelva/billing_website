@@ -12,7 +12,9 @@
   --color-ink: #172033;
   --color-muted: #727d91;
   --color-faint: #9aa4b4;
-  --color-border: #e7eaf1;
+  --color-border: #dce4e1;
+  --color-border-strong: #c7d4d0;
+  --color-panel: #f3f7f5;
   --color-surface: #ffffff;
   --color-canvas: #f4f7f6;
   --color-success: #168a68;
@@ -85,4 +87,13 @@ a {
 ::selection {
   color: var(--color-ink);
   background: #d9d8ff;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --font-md: 0.9375rem;
+    --font-lg: 1rem;
+    --space-8: 1.5rem;
+    --space-10: 2rem;
+  }
 }

@@ -28,9 +28,13 @@
   height: 64px;
   place-items: center;
   border: 1px solid #000;
-  color: #000;
-  font-size: 9px;
-  font-weight: 700;
+  background: #15584c;
+}
+
+.logo img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .shopDetails {

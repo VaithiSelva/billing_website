@@ -6,6 +6,7 @@ import Heading from "../../components/Heading/Heading";
 import Icon from "../../components/Icon/Icon";
 import Table from "../../components/Table/Table";
 import Text from "../../components/Text/Text";
+import DatePicker from "../../components/BillFormFields/DatePicker";
 import { fetchBills } from "../../redux/billSlice";
 import { fetchAllBillsRequest } from "../../services/api";
 import { formatCurrency, formatDate } from "../../utils/format";
@@ -108,19 +109,31 @@ const DownloadAllBillsPage = () => {
 
       {error && <div className={styles.error} role="alert">{error}</div>}
 
+      <Card className={styles.dateExportCard}>
+        <div className={styles.dateExportCopy}>
+          <strong>Download by date</strong>
+          <Text>Export every bill from a selected date as one ZIP file.</Text>
+        </div>
+        <div className={styles.dateDownloads}>
+          <DatePicker
+            value={date}
+            label="Download by date"
+            placeholder="Select export date"
+            hideLabel
+            onChange={(nextDate) => setDate(nextDate)}
+          />
+          <Button size="large" variant="secondary" disabled={!date || downloading} loading={downloading} onClick={() => downloadForDate(date)}>
+            Download date
+          </Button>
+          <Button size="large" variant="secondary" disabled={downloading} loading={downloading} onClick={downloadPreviousDay}>
+            Previous day
+          </Button>
+        </div>
+      </Card>
+
       <Card className={styles.list}>
         <div className={styles.listHeading}>
           <div><Heading as="h3">Available bills</Heading><span>{pagination.total} total</span></div>
-          <div className={styles.dateDownloads}>
-            <label htmlFor="invoice-download-date">Download by date</label>
-            <input id="invoice-download-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-            <Button size="small" variant="secondary" disabled={!date || downloading} loading={downloading} onClick={() => downloadForDate(date)}>
-              Download date
-            </Button>
-            <Button size="small" variant="secondary" disabled={downloading} loading={downloading} onClick={downloadPreviousDay}>
-              Previous day
-            </Button>
-          </div>
         </div>
         <Table columns={columns} rows={bills} emptyMessage="There are no bills to download." />
         {pagination.pages > 1 && (

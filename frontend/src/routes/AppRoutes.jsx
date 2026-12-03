@@ -5,8 +5,11 @@ import LoginPage from "../pages/Login/LoginPage";
 import DashboardPage from "../pages/Dashboard/DashboardPage";
 import CreateBillPage from "../pages/CreateBill/CreateBillPage";
 import ViewAllBillsPage from "../pages/ViewAllBills/ViewAllBillsPage";
+import ViewBillPage from "../pages/ViewBill/ViewBillPage";
+import EditBillPage from "../pages/EditBill/EditBillPage";
 import DownloadAllBillsPage from "../pages/DownloadAllBills/DownloadAllBillsPage";
 import DeleteAllBillsPage from "../pages/DeleteAllBills/DeleteAllBillsPage";
+import ProfilePage from "../pages/Profile/ProfilePage";
 
 const AppRoutes = () => (
   <BrowserRouter>
@@ -17,8 +20,11 @@ const AppRoutes = () => (
           <Route index element={<DashboardPage />} />
           <Route path="create-bill" element={<CreateBillPage />} />
           <Route path="bills" element={<ViewAllBillsPage />} />
+          <Route path="bills/:billId" element={<ViewBillPage />} />
+          <Route path="bills/:billId/edit" element={<EditBillPage />} />
           <Route path="downloads" element={<DownloadAllBillsPage />} />
           <Route path="delete-bills" element={<DeleteAllBillsPage />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

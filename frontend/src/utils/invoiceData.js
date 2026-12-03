@@ -1,8 +1,9 @@
 export const invoiceShop = {
-  name: "Ledgerly Trading Co.",
-  address: "Business address not configured",
-  owner: "Business owner",
-  mobile: "Business phone not configured",
+  name: "SK RAMACHANDRA",
+  businessName: "SKR VEGETABLES",
+  tagline: "ALL OVER INDIA",
+  address: "Avudaiyanoor, Tenkasi - 627 808",
+  mobile: "81241 21218 / 80728 19516 / 87609 09395",
 };
 
 export const getInvoiceProductDetails = (product) => {

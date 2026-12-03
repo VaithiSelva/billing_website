@@ -14,6 +14,7 @@ const pageDetails = {
   "/dashboard/bills": ["All bills", "Search, review, and manage your invoices."],
   "/dashboard/downloads": ["Download bills", "Export individual invoices or your full register."],
   "/dashboard/delete-bills": ["Delete bills", "Review and manage your billing records."],
+  "/dashboard/profile": ["Profile", "View your account and shop branding."],
 };
 
 const DashboardLayout = () => {
@@ -25,7 +26,15 @@ const DashboardLayout = () => {
   const user = useSelector((state) => state.auth.user);
   const billsLoading = useSelector((state) => state.bills.loading);
   const billsError = useSelector((state) => state.bills.error);
-  const [title, description] = pageDetails[pathname] || pageDetails["/dashboard"];
+  const isEditingBill = /^\/dashboard\/bills\/[^/]+\/edit$/.test(pathname);
+  const isViewingBill = /^\/dashboard\/bills\/[^/]+$/.test(pathname);
+  const [title, description] = pageDetails[pathname] || (
+    isEditingBill
+      ? ["Edit bill", "Update the saved customer invoice."]
+      : isViewingBill
+        ? ["Bill details", "Review and download the saved invoice."]
+        : pageDetails["/dashboard"]
+  );
 
   useEffect(() => {
     if (apiConfigured) dispatch(fetchBills({ page: 1, limit: 50 }));

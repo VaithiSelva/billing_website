@@ -5,7 +5,13 @@ const validateBill = (values) => {
   if (!values.customerPhone?.trim()) errors.customerPhone = "Phone number is required.";
   if (!values.date) errors.date = "Bill date is required.";
   if (!values.products?.length) errors.products = { _error: "Add at least one product." };
-  if (Number(values.previousPending) < 0) errors.previousPending = "Amount cannot be negative.";
+  if (
+    values.previousPending !== "" &&
+    values.previousPending != null &&
+    (!Number.isFinite(Number(values.previousPending)) || Number(values.previousPending) < 0)
+  ) {
+    errors.previousPending = "Enter a valid non-negative amount.";
+  }
   if (
     values.transportCharge !== "" &&
     values.transportCharge != null &&
@@ -27,12 +33,13 @@ const validateBill = (values) => {
         errors.products[index].quantity = "Enter a quantity above zero.";
       }
     }
-    if (!(Number(product?.weight) > 0)) {
+    if (!Number.isFinite(Number(product?.weight)) || !(Number(product?.weight) > 0)) {
       errors.products = errors.products || [];
       errors.products[index] = errors.products[index] || {};
       errors.products[index].weight = "Enter a weight above zero.";
     }
-    if (!(Number(product?.bags ?? product?.quantity) > 0)) {
+    if (!Number.isFinite(Number(product?.bags ?? product?.quantity))
+      || !(Number(product?.bags ?? product?.quantity) > 0)) {
       errors.products = errors.products || [];
       errors.products[index] = errors.products[index] || {};
       errors.products[index].bags = "Enter a bag count above zero.";

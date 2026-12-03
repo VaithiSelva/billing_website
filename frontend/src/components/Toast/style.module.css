@@ -1,0 +1,47 @@
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid;
+  border-radius: var(--radius-md);
+  font-size: var(--font-sm);
+  line-height: 1.4;
+}
+
+.toast > svg {
+  flex: 0 0 auto;
+}
+
+.toast > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.toast button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  background: transparent;
+}
+
+.toast button:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.success {
+  border-color: #b7e5d5;
+  color: #116246;
+  background: #eaf8f2;
+}
+
+.error {
+  border-color: #f0c4c9;
+  color: #a42b39;
+  background: #fff1f2;
+}

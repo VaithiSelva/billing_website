@@ -1,0 +1,105 @@
+.page {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.page h2 {
+  margin: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.profileCard,
+.shopCard {
+  min-height: 260px;
+}
+
+.profileCard {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.profileCard p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+}
+
+.avatar {
+  display: grid;
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--space-4);
+  place-items: center;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  background: var(--color-brand);
+  font-size: var(--font-xl);
+  font-weight: 800;
+}
+
+.shopCard {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+  overflow: hidden;
+  background: #103b34;
+  color: #fff;
+}
+
+.shopCard img {
+  width: 150px;
+  height: auto;
+}
+
+.shopCard > div {
+  min-width: 0;
+}
+
+.shopCard h2,
+.shopCard strong,
+.shopCard p {
+  overflow-wrap: anywhere;
+}
+
+.shopCard h2,
+.shopCard strong,
+.shopCard p {
+  display: block;
+}
+
+.shopCard p {
+  margin: var(--space-2) 0 0;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .shopCard {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+
+  .shopCard img {
+    width: 112px;
+  }
+}
+
+@media (max-width: 480px) {
+  .shopCard {
+    grid-template-columns: 1fr;
+  }
+
+  .shopCard img {
+    width: 150px;
+  }
+}
