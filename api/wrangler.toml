@@ -3,7 +3,7 @@ main = "src/index.js"
 compatibility_date = "2026-12-02"
 
 [vars]
-FRONTEND_ORIGIN = "https://billing-website.vaithiselva123.workers.dev/"
+FRONTEND_ORIGIN = "https://billing-website.vaithiselva123.workers.dev"
 COOKIE_SAME_SITE = "Lax"
 
 [[d1_databases]]
