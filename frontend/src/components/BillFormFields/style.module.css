@@ -188,33 +188,60 @@
   .customerGrid,
   .otherGrid {
     grid-template-columns: 1fr;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
   .sectionToggle {
-    min-height: 82px;
-    padding: var(--space-4);
+    min-height: 68px;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .sectionToggle small {
+    font-size: 0.625rem;
+  }
+
+  .sectionToggle strong {
+    font-size: 0.9375rem;
   }
 
   .sectionToggle em {
-    font-size: var(--font-xs);
+    font-size: 0.75rem;
   }
 
   .sectionContent {
-    gap: var(--space-4);
-    padding: 0 var(--space-4) var(--space-4);
+    gap: var(--space-3);
+    padding: 0 var(--space-3) var(--space-3);
   }
 
   .productRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) 44px;
+    grid-template-columns: 1fr 44px;
+    gap: var(--space-3);
+    padding: var(--space-3);
   }
 
   .productRow > :first-child {
     grid-column: 1 / -1;
   }
 
+  .productRow > div,
+  .productRow > strong {
+    grid-column: 1 / -1;
+  }
+
+  .productAmount {
+    grid-column: 1 / 2 !important;
+  }
+
+  .remove {
+    grid-column: 2 / 3;
+  }
+
   .sectionActions button {
-    min-height: 46px;
+    min-height: 42px;
     padding: var(--space-2);
+  }
+
+  .addProduct {
+    min-height: 44px;
   }
 }

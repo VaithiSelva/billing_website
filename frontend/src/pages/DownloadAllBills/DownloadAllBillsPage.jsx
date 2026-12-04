@@ -62,17 +62,6 @@ const DownloadAllBillsPage = () => {
     }
   };
 
-  const downloadPreviousDay = () => {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const previousDate = [
-      yesterday.getFullYear(),
-      String(yesterday.getMonth() + 1).padStart(2, "0"),
-      String(yesterday.getDate()).padStart(2, "0"),
-    ].join("-");
-    return downloadForDate(previousDate);
-  };
-
   const columns = [
     { key: "id", label: "Bill number", render: (bill) => <strong className={styles.billId}>{bill.id}</strong> },
     { key: "customerName", label: "Customer", render: (bill) => bill.customerName },
@@ -124,9 +113,6 @@ const DownloadAllBillsPage = () => {
           />
           <Button size="large" variant="secondary" disabled={!date || downloading} loading={downloading} onClick={() => downloadForDate(date)}>
             Download date
-          </Button>
-          <Button size="large" variant="secondary" disabled={downloading} loading={downloading} onClick={downloadPreviousDay}>
-            Previous day
           </Button>
         </div>
       </Card>

@@ -116,6 +116,20 @@ const DatePicker = ({ input, meta = {}, label, required = false, value, onChange
               );
             })}
           </div>
+          <div className={styles.calendarActions}>
+            <button
+              type="button"
+              className={styles.clearButton}
+              disabled={!fieldInput.value}
+              onClick={() => {
+                fieldInput.onChange("");
+                fieldInput.onBlur?.("");
+                setOpen(false);
+              }}
+            >
+              Clear date
+            </button>
+          </div>
         </div>
       )}
       {showError && <span className={styles.error} role="alert">{meta.error}</span>}

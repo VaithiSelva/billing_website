@@ -31,7 +31,7 @@ export const buildBillPayload = (values, existingBill = {}) => {
       rate,
       weight,
       bags,
-      amount: rate * weight * bags,
+      amount: rate * weight,
     };
   });
   const subtotal = products.reduce((sum, product) => sum + product.amount, 0);

@@ -6,6 +6,8 @@ import { fetchBills } from "../../redux/billSlice";
 import { apiConfigured, logoutRequest } from "../../services/api";
 import Sidebar from "../Sidebar/Sidebar";
 import Header from "../Header/Header";
+import Modal from "../Modal/Modal";
+import Button from "../Button/Button";
 import styles from "./style.module.css";
 
 const pageDetails = {
@@ -23,6 +25,7 @@ const DashboardLayout = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [logoutError, setLogoutError] = useState("");
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const user = useSelector((state) => state.auth.user);
   const billsLoading = useSelector((state) => state.bills.loading);
   const billsError = useSelector((state) => state.bills.error);
@@ -42,6 +45,7 @@ const DashboardLayout = () => {
 
   const handleLogout = async () => {
     setLogoutError("");
+    setLogoutConfirmOpen(false);
     try {
       await logoutRequest();
       dispatch(logout());
@@ -56,7 +60,7 @@ const DashboardLayout = () => {
       <Sidebar
         open={menuOpen}
         onNavigate={() => setMenuOpen(false)}
-        onLogout={handleLogout}
+        onLogout={() => setLogoutConfirmOpen(true)}
       />
       {menuOpen && <button className={styles.scrim} aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <div className={styles.main}>
@@ -73,6 +77,15 @@ const DashboardLayout = () => {
           <Outlet />
         </main>
       </div>
+      {logoutConfirmOpen && (
+        <Modal title="Log out?" onClose={() => setLogoutConfirmOpen(false)} size="small">
+          <p>Are you sure you want to log out of your billing workspace?</p>
+          <div className={styles.logoutActions}>
+            <Button variant="secondary" onClick={() => setLogoutConfirmOpen(false)}>Cancel</Button>
+            <Button variant="danger" onClick={handleLogout}>Log out</Button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 };

@@ -59,6 +59,12 @@ Then start the Worker:
 npm run dev
 ```
 
+For local network access, add the frontend origin to `api/.dev.vars`, for example:
+
+```dotenv
+FRONTEND_ORIGIN="http://10.32.46.172:5173,http://localhost:5173,http://127.0.0.1:5173"
+```
+
 The local Worker listens at `http://127.0.0.1:8787`. Its D1 data is local Wrangler state and is not your production database.
 
 ### 2. Start the frontend
@@ -170,3 +176,30 @@ Official references: [Workers limits](https://developers.cloudflare.com/workers/
 ## Invoice PDF details
 
 The current invoice PDF design is preserved. PDFs use vector text and linework with built-in PDF fonts. Business name, address, and phone shown in PDFs can be edited in `frontend/src/utils/invoiceData.js`.
+
+## Manual database migrations
+
+The normal migration apply commands do not clean application data or change the starting invoice number.
+
+### Clean all production application data
+
+Before this operation, create a production database backup. Then, only when you explicitly intend to delete every invoice, item, and login session:
+
+```powershell
+cd api
+npm run db:cleanup:confirm:remote
+npm run db:cleanup:remote
+```
+
+The cleanup SQL requires the exact confirmation row and leaves the table schemas intact. It deletes `invoice_items`, `invoices`, and `sessions`, then resets the invoice counter to 1.
+
+### Configure the starting invoice number
+
+Edit `api/manual-migrations/0002_configure_starting_invoice_number.sql` and replace `1001` with the required next numeric value. For example, `1001` produces the first invoice number `INV-001001`. Run it only before production billing begins:
+
+```powershell
+cd api
+npm run db:configure-invoice:remote
+```
+
+The migration makes no change if invoices already exist. Invoice numbers are generated centrally in `api/src/db/invoices.js` and increment atomically through `invoice_counters`.

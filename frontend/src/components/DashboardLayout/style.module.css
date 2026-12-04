@@ -37,6 +37,17 @@
   display: none;
 }
 
+.logoutActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.logoutActions button {
+  width: 100%;
+}
+
 @media (max-width: 800px) {
   .main {
     margin-left: 0;
@@ -53,5 +64,15 @@
     display: block;
     border: 0;
     background: rgba(17, 24, 39, 0.38);
+  }
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding: var(--space-3);
+  }
+
+  .logoutActions {
+    grid-template-columns: 1fr 1fr;
   }
 }

@@ -4,10 +4,13 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler d1 migrations apply billing_website --local && wrangler dev",
     "deploy": "wrangler deploy",
-    "db:apply:local": "wrangler d1 migrations apply ledgerly-billing --local",
-    "db:apply:remote": "wrangler d1 migrations apply ledgerly-billing --remote",
+    "db:apply:local": "wrangler d1 migrations apply billing_website --local",
+    "db:apply:remote": "wrangler d1 migrations apply billing_website --remote",
+    "db:cleanup:remote": "wrangler d1 execute billing_website --remote --file manual-migrations/0001_cleanup_application_data.sql",
+    "db:cleanup:confirm:remote": "wrangler d1 execute billing_website --remote --command \"CREATE TABLE IF NOT EXISTS manual_migration_confirmation (migration_name TEXT PRIMARY KEY, confirmation TEXT NOT NULL); INSERT OR REPLACE INTO manual_migration_confirmation (migration_name, confirmation) VALUES ('cleanup_application_data', 'CONFIRM_DELETE_ALL_APPLICATION_DATA');\"",
+    "db:configure-invoice:remote": "wrangler d1 execute billing_website --remote --file manual-migrations/0002_configure_starting_invoice_number.sql",
     "hash-password": "node scripts/hash-password.js"
   },
   "devDependencies": {

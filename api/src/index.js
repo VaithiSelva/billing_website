@@ -4,6 +4,31 @@ import { handleInvoiceRoute } from "./routes/invoices.js";
 
 const json = (body, status) => Response.json(body, { status });
 
+const allowedOrigins = (env) => {
+  const configured = String(env.FRONTEND_ORIGIN || "")
+    .split(/[\s,]+/)
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  return new Set(configured);
+};
+
+const isOriginAllowed = (origin, env) => {
+  if (!origin) return false;
+  if (allowedOrigins(env).has(origin)) return true;
+  try {
+    const url = new URL(origin);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+    return url.hostname === "localhost"
+      || url.hostname === "127.0.0.1"
+      || url.hostname === "[::1]"
+      || /^10(?:\.\d{1,3}){3}$/.test(url.hostname)
+      || /^192\.168(?:\.\d{1,3}){2}$/.test(url.hostname)
+      || /^172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}$/.test(url.hostname);
+  } catch {
+    return false;
+  }
+};
+
 const addCorsHeaders = (response, origin) => {
   const headers = new Headers(response.headers);
   headers.set("Access-Control-Allow-Origin", origin);
@@ -18,7 +43,7 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
     const allowedOrigin = env.FRONTEND_ORIGIN;
-    if (origin && origin !== allowedOrigin) return json({ message: "Origin is not allowed." }, 403);
+    if (origin && !isOriginAllowed(origin, env)) return json({ message: "Origin is not allowed." }, 403);
     if (request.method === "OPTIONS") {
       if (!origin || !allowedOrigin) return json({ message: "CORS is not configured." }, 403);
       return addCorsHeaders(new Response(null, { status: 204 }), origin);

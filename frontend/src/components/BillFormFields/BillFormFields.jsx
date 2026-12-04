@@ -42,7 +42,7 @@ const ProductRows = ({ fields, meta }) => (
     <div className={styles.productList}>
       {fields.map((name, index) => {
         const product = fields.get(index) || {};
-        const amount = (Number(product.price) || 0) * (Number(product.weight) || 0) * (Number(product.bags) || 0);
+        const amount = (Number(product.price) || 0) * (Number(product.weight) || 0);
         return (
           <div className={styles.productRow} key={name}>
             <Field name={`${name}.productName`} component={FieldInput} placeholder="e.g. Tomato" label={`Product ${index + 1}`} required />

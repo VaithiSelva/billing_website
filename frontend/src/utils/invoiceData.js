@@ -7,13 +7,10 @@ export const invoiceShop = {
 };
 
 export const getInvoiceProductDetails = (product) => {
-  const legacy = product.weight == null && product.bags == null;
   const rate = Number(product.rate ?? product.price) || 0;
   const weight = Number(product.weight) || 1;
   const bags = Number(product.bags ?? product.quantity) || 1;
-  const amount = product.amount == null
-    ? (legacy ? rate * bags : rate * weight * bags)
-    : Number(product.amount) || 0;
+  const amount = rate * weight;
 
   return { rate, weight, bags, amount };
 };

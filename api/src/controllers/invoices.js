@@ -64,7 +64,7 @@ const parseBill = (source) => {
     if (!Number.isFinite(bags) || bags <= 0 || bags > MAX_AMOUNT) {
       throw new ValidationError("Product quantity must be greater than zero.");
     }
-    const lineAmount = weight * bags * price;
+    const lineAmount = weight * price;
     if (!Number.isFinite(lineAmount) || lineAmount > MAX_AMOUNT) {
       throw new ValidationError("Product amount exceeds the supported limit.");
     }

@@ -38,7 +38,7 @@ const BillFormView = ({
   });
   const subtotal = products.reduce(
     (sum, product) => sum + (Number(product?.price) || 0)
-      * (Number(product?.weight) || 0) * (Number(product?.bags) || 0),
+      * (Number(product?.weight) || 0),
     0,
   );
   const tax = Number(useSelector((state) => selectForm(state, "tax"))) || 0;
