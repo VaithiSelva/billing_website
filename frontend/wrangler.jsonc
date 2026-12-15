@@ -3,8 +3,14 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "billing-website",
   "compatibility_date": "2026-12-03",
+  "main": "functions/api/[[path]].js",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "BILLING_API_ORIGIN": "https://billing-api.vaithiselva123.workers.dev"
   }
 }

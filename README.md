@@ -10,7 +10,7 @@ The existing React/Vite billing UI remains in `frontend/`. It saves invoices thr
 - Download individual PDFs, all invoices as a ZIP, invoices for a selected date, or the previous day's invoices.
 - Single-admin login with a PBKDF2-SHA-256 password hash held as a Worker secret. Sessions use random tokens, store only token hashes in D1, and are sent in Secure, HttpOnly cookies.
 - Protected API routes, exact-origin CORS checks, and server-side input validation.
-- A same-origin Pages Function proxy. This keeps the browser session cookie on the Pages site when the API runs on the separate `workers.dev` host.
+- A same-origin `/api/*` proxy in the frontend Worker. This keeps the browser session cookie on the website origin while the API runs on a separate Worker.
 
 The frontend directory was not moved or rebuilt. With no API configured, the app no longer falls back to sample invoices or a hard-coded demo account.
 
@@ -28,7 +28,7 @@ The frontend directory was not moved or rebuilt. With no API configured, the app
 - `api/src/db/sessions.js`: random session creation, hashed-token lookup, expiry, and revocation.
 - `api/scripts/hash-password.js`: prompts for an admin password without echoing it and prints its PBKDF2 hash.
 - `api/.gitignore`: excludes local Worker state, dependencies, and local secret files.
-- `frontend/functions/api/[[path]].js`: same-origin proxy from Pages to the API Worker.
+- `frontend/functions/api/[[path]].js`: same-origin proxy from the frontend Worker or Pages to the API Worker.
 - `api/package.json` and `api/package-lock.json`: Wrangler scripts and locked Worker tooling dependencies.
 
 The existing frontend API service, Redux slices, routes, invoice pages, and export page were updated to use the API and server sessions. The existing PDF design/generation implementation remains client-side.
@@ -79,55 +79,39 @@ In development, the frontend defaults to `/api`, and the Vite proxy sends `/api/
 
 ## Cloudflare deployment
 
-Deployment has not been run from this repository; it requires access to your Cloudflare account and your chosen Pages URL.
+The existing deployment uses two Workers: `billing-api` with D1, and `billing-website` for the frontend assets and same-origin API proxy. No new D1 database or Pages project is required.
 
-1. Install dependencies and authenticate Wrangler:
+1. Authenticate Wrangler if needed, then apply any pending production migrations:
 
    ```sh
    cd api
    npm ci
    npx wrangler login
-   ```
-
-2. Create the production D1 database:
-
-   ```sh
-   npx wrangler d1 create ledgerly-billing
-   ```
-
-   Copy the returned database ID into `database_id` in `api/wrangler.toml`. The ID currently in that file is a local-development placeholder.
-
-3. Apply the schema to production:
-
-   ```sh
    npm run db:apply:remote
    ```
 
-4. Generate the admin password hash locally with `npm run hash-password`, then set the Worker secrets (Wrangler prompts for each value):
+   The configured D1 database ID in `api/wrangler.toml` is the production database. Review each pending migration before applying it.
 
-   ```sh
-   npx wrangler secret put ADMIN_EMAIL
-   npx wrangler secret put ADMIN_PASSWORD_HASH
-   ```
+2. Keep the existing API Worker secrets configured. Required secrets are `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH`; `CLOUDFLARE_API_TOKEN` enables live analytics on the daily-limit page. Never put secret values in source or committed files.
 
-   Never put the password or hash in frontend source or a committed file.
-
-5. Set `FRONTEND_ORIGIN` in `api/wrangler.toml` to the exact production Pages origin (for example, `https://your-project.pages.dev`), then deploy:
+3. Deploy the API Worker:
 
    ```sh
    npm run deploy
    ```
 
-6. Create a Cloudflare Pages project connected to this GitHub repository and the `main` branch:
-   - Root directory: `frontend`
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-   - Build variable: `VITE_API_BASE_URL=/api`
-   - Pages Function runtime variable: `BILLING_API_ORIGIN=https://<your-worker>.<your-account>.workers.dev`
+4. Build and deploy the existing frontend Worker:
 
-   The Pages Function proxies `/api/*` to that Worker. Keep the Worker endpoint on HTTPS. Because browsers own the session cookie on the Pages origin, the proxy avoids third-party-cookie restrictions between `pages.dev` and `workers.dev`.
+   ```sh
+   cd ../frontend
+   npm ci
+   npm run build
+   npx wrangler deploy --config dist/billing_website/wrangler.json
+   ```
 
-7. After deployment, test login and invoice persistence from the deployed Pages URL. For a custom Pages domain, update `FRONTEND_ORIGIN` to that exact origin and redeploy the Worker.
+   The frontend Worker proxies `/api/*` to `BILLING_API_ORIGIN` in `frontend/wrangler.jsonc`. The API Worker allows the configured `FRONTEND_ORIGIN` in `api/wrangler.toml`.
+
+5. Test login, invoice creation, and persistence from the existing `billing-website` Worker URL.
 
 ## API routes
 

@@ -1,4 +1,4 @@
-export const onRequest = async ({ request, env }) => {
+const proxyRequest = async (request, env) => {
   if (!env.BILLING_API_ORIGIN) {
     return Response.json({ message: "Billing API origin is not configured." }, { status: 503 });
   }
@@ -27,4 +27,19 @@ export const onRequest = async ({ request, env }) => {
     init.body = request.body;
   }
   return fetch(new Request(upstream, init));
+};
+
+export const onRequest = ({ request, env }) => proxyRequest(request, env);
+
+export default {
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    if (pathname === "/api" || pathname.startsWith("/api/")) {
+      return proxyRequest(request, env);
+    }
+    if (!env.ASSETS) {
+      return Response.json({ message: "Static assets binding is not configured." }, { status: 503 });
+    }
+    return env.ASSETS.fetch(request);
+  },
 };
