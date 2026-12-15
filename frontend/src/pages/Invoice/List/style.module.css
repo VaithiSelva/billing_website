@@ -80,11 +80,6 @@
   font-size: var(--font-xs);
 }
 
-.billId {
-  color: var(--color-brand);
-  font-size: var(--font-xs);
-}
-
 .invoiceList :global(thead th) {
   padding: var(--space-3) var(--space-5);
 }

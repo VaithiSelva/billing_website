@@ -1,0 +1,5 @@
+.invoiceNumber {
+  color: var(--color-brand);
+  font-size: var(--font-xs);
+  font-weight: 650;
+}

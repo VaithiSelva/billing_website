@@ -4,6 +4,7 @@ import Button from "../../../components/Button/Button";
 import Icon from "../../../components/Icon/Icon";
 import Text from "../../../components/Text/Text";
 import ListActions from "../../../components/Common/List/ListActions";
+import CustomerName from "../../../components/Common/List/CustomerName";
 import ListView from "../../../components/Common/List/ListView";
 import SearchForm from "../../../components/Common/List/SearchForm";
 import { useCustomers } from "../../../hooks/useCustomers";
@@ -29,7 +30,7 @@ const CustomerListPage = () => {
     error,
   } = useCustomers(search, refreshKey, 15);
   const columns = useMemo(() => [
-    { key: "name", label: "Customer", render: (customer) => <strong>{customer.name}</strong> },
+    { key: "name", label: "Customer", render: (customer) => <CustomerName value={customer.name} /> },
     { key: "phone", label: "Mobile" },
     { key: "address", label: "Address", render: (customer) => customer.address || "-" },
     { key: "total_invoices", label: "Invoices" },

@@ -95,32 +95,36 @@ const BillFormView = ({
     handleSubmit(onSubmit)();
   };
 
+  const formContent = (
+    <>
+      {error && <Toast message={error} variant="error" />}
+      <BillFormFields
+        activeStep={activeStep}
+        completedSteps={completedSteps}
+        loading={submitting}
+        onCancel={onCancel}
+        onOpen={onOpen}
+        onBack={() => setActiveStep((current) => Math.max(0, current - 1))}
+        onCustomerNext={validateCustomer}
+        onProductNext={validateProducts}
+        onFinal={submitFinal}
+        customerSelector={<CustomerSelector formName={formName} />}
+      />
+      <div className={styles.totals}>
+        <span>Current bill amount</span><strong>{formatCurrency(currentBillAmount)}</strong>
+        <span>Previous pending</span><strong>{formatCurrency(previousPending)}</strong>
+        <span>Transport charge</span><strong>{formatCurrency(transportCharge)}</strong>
+        <span className={styles.grandLabel}>Total amount payable</span>
+        <strong className={styles.grandTotal}>
+          {formatCurrency(currentBillAmount + previousPending + transportCharge)}
+        </strong>
+      </div>
+    </>
+  );
+
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-      <Card>
-        {error && <Toast message={error} variant="error" />}
-        <BillFormFields
-          activeStep={activeStep}
-          completedSteps={completedSteps}
-          loading={submitting}
-          onCancel={onCancel}
-          onOpen={onOpen}
-          onBack={() => setActiveStep((current) => Math.max(0, current - 1))}
-          onCustomerNext={validateCustomer}
-          onProductNext={validateProducts}
-          onFinal={submitFinal}
-          customerSelector={<CustomerSelector formName={formName} />}
-        />
-        <div className={styles.totals}>
-          <span>Current bill amount</span><strong>{formatCurrency(currentBillAmount)}</strong>
-          <span>Previous pending</span><strong>{formatCurrency(previousPending)}</strong>
-          <span>Transport charge</span><strong>{formatCurrency(transportCharge)}</strong>
-          <span className={styles.grandLabel}>Total amount payable</span>
-          <strong className={styles.grandTotal}>
-            {formatCurrency(currentBillAmount + previousPending + transportCharge)}
-          </strong>
-        </div>
-      </Card>
+      {isEditing ? <Card>{formContent}</Card> : formContent}
     </form>
   );
 };

@@ -4,11 +4,37 @@
   gap: var(--space-5);
 }
 
-.header {
+.customerPageHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+  padding: var(--space-1) 0;
+}
+
+.customerPageHeader h1 {
+  margin: var(--space-1) 0 0;
+  color: var(--color-ink);
+  font-size: var(--font-xl);
+  letter-spacing: -0.035em;
+}
+
+.customerPageHeader p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+}
+
+.pageEyebrow {
+  color: var(--color-brand);
+  font-size: 0.67rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.backButton {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .search {
@@ -86,29 +112,58 @@
 }
 
 .customerHero {
+  position: relative;
+  isolation: isolate;
   display: grid;
   min-width: 0;
-  grid-template-columns: auto minmax(180px, 1fr) minmax(260px, 1.4fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   align-items: center;
   gap: var(--space-5);
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  overflow: hidden;
+  padding: clamp(var(--space-5), 3vw, var(--space-8));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  color: #fff;
   background:
-    radial-gradient(circle at 0 0, rgba(var(--color-brand-rgb), 0.09), transparent 36%),
-    var(--color-surface);
-  box-shadow: var(--shadow-card);
+    radial-gradient(ellipse at 92% 4%, rgba(128, 203, 176, 0.23), transparent 35%),
+    radial-gradient(ellipse at 0 100%, rgba(22, 107, 86, 0.7), transparent 40%),
+    linear-gradient(120deg, #103f37 0%, #15584c 52%, #1c7763 100%);
+  box-shadow: 0 18px 42px rgba(17, 74, 62, 0.16);
+}
+
+.customerHero::before {
+  position: absolute;
+  z-index: -1;
+  top: -190px;
+  right: 12%;
+  width: 390px;
+  height: 390px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 50%;
+  box-shadow: 0 0 0 32px rgba(255, 255, 255, 0.025), 0 0 0 68px rgba(255, 255, 255, 0.02);
+  content: "";
+  pointer-events: none;
+}
+
+.customerIdentity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-4);
 }
 
 .avatar {
   display: grid;
-  width: 58px;
-  height: 58px;
+  flex: 0 0 auto;
+  width: 68px;
+  height: 68px;
   place-items: center;
-  border-radius: 18px;
-  color: var(--color-brand-dark);
-  background: var(--color-brand-soft);
-  font-size: var(--font-lg);
+  border: 1px solid rgba(255, 255, 255, 0.23);
+  border-radius: 21px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  font-size: var(--font-xl);
   font-weight: 800;
 }
 
@@ -116,106 +171,105 @@
   min-width: 0;
 }
 
-.heroInfo h2 {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--font-lg);
-  overflow-wrap: anywhere;
-}
-
-.heroInfo span {
+.identityEyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-top: var(--space-2);
-  color: var(--color-muted);
-  font-size: var(--font-xs);
+  gap: var(--space-2);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+.heroInfo h2 {
+  margin: var(--space-2) 0 0;
+  color: #fff;
+  font-size: clamp(var(--font-lg), 2vw, var(--font-2xl));
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
 }
 
 .heroContact {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: var(--space-4);
-  padding-left: var(--space-5);
-  border-left: 1px solid var(--color-border);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
-.heroContact div {
+.contactCard {
   display: grid;
   min-width: 0;
-  gap: var(--space-1);
+  align-content: center;
+  gap: var(--space-2);
+  min-height: 88px;
+  padding: var(--space-4);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(8px);
 }
 
-.heroContact span,
-.detailItem span {
-  color: var(--color-muted);
+.contactCard span {
+  color: rgba(255, 255, 255, 0.68);
   font-size: var(--font-xs);
 }
 
-.heroContact strong {
-  color: var(--color-ink);
+.contactCard strong {
+  color: #fff;
   font-size: var(--font-sm);
   overflow-wrap: anywhere;
 }
 
 .tabs {
-  position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
-  overflow-x: auto;
-  border-bottom: 1px solid var(--color-border);
-  scrollbar-width: none;
-}
-
-.tabs::-webkit-scrollbar {
-  display: none;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .tabs button {
-  position: relative;
-  flex: 0 0 auto;
-  min-height: 48px;
-  padding: 0 var(--space-4);
+  display: inline-flex;
+  min-width: 0;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border: 0;
+  border-radius: 13px;
   color: var(--color-muted);
   background: transparent;
   font: inherit;
   font-size: var(--font-sm);
-  font-weight: 600;
+  font-weight: 650;
   white-space: nowrap;
   cursor: pointer;
-  transition: color var(--motion-fast) ease;
+  transition: color var(--motion-fast) ease, background var(--motion-fast) ease, box-shadow var(--motion-fast) ease, transform var(--motion-fast) ease;
 }
 
-.tabs button::after {
-  position: absolute;
-  right: var(--space-4);
-  bottom: -1px;
-  left: var(--space-4);
-  height: 2px;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand);
-  content: "";
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--motion-base) var(--motion-ease);
+.tabs button:hover:not(.tabActive) {
+  color: var(--color-brand-dark);
+  background: var(--color-brand-soft);
 }
 
-.tabs button:hover,
-.tabActive {
-  color: var(--color-brand-dark) !important;
+.tabs button:active {
+  transform: scale(0.985);
 }
 
 .tabs .tabActive {
-  font-weight: 750;
-}
-
-.tabs .tabActive::after {
-  transform: scaleX(1);
+  color: #fff;
+  background: linear-gradient(120deg, var(--color-brand-dark), var(--color-brand));
+  box-shadow: 0 6px 14px rgba(var(--color-brand-rgb), 0.2);
 }
 
 .tabContent {
+  display: grid;
   min-width: 0;
+  gap: var(--space-6);
   animation: tab-enter var(--motion-base) var(--motion-ease) both;
 }
 
@@ -269,6 +323,11 @@
   overflow-wrap: anywhere;
 }
 
+.detailItem > span {
+  color: var(--color-muted);
+  font-size: var(--font-xs);
+}
+
 .editForm {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -291,16 +350,13 @@
 
 @media (max-width: 760px) {
   .customerHero {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     padding: var(--space-4);
   }
 
   .heroContact {
-    grid-column: 1 / -1;
-    padding: var(--space-4) 0 0;
-    border-top: 1px solid var(--color-border);
-    border-left: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .detailGrid {
@@ -309,6 +365,15 @@
 }
 
 @media (max-width: 600px) {
+  .customerPageHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .customerPageHeader button {
+    width: 100%;
+  }
+
   .detailsHeading {
     align-items: stretch;
     flex-direction: column;
@@ -335,6 +400,16 @@
 
   .actions button {
     width: 100%;
+  }
+
+  .tabs button {
+    min-height: 48px;
+    flex-direction: column;
+    gap: 4px;
+    padding-inline: var(--space-1);
+    font-size: 0.7rem;
+    white-space: normal;
+    text-align: center;
   }
 
   .customerModalForm {

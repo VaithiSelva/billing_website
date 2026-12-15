@@ -4,16 +4,21 @@ import Card from "../../../components/Card/Card";
 import AnimatedValue from "../../../components/AnimatedValue/AnimatedValue";
 import Icon from "../../../components/Icon/Icon";
 import ListHeader from "../../../components/Common/List/ListHeader";
+import CustomerName from "../../../components/Common/List/CustomerName";
+import InvoiceNumber from "../../../components/Common/List/InvoiceNumber";
+import ListActions from "../../../components/Common/List/ListActions";
 import ListView from "../../../components/Common/List/ListView";
 import Text from "../../../components/Text/Text";
-import { fetchTodaySalesRequest } from "../../../services/api";
+import { useNavigate } from "react-router-dom";
+import { fetchBillRequest, fetchTodaySalesRequest } from "../../../services/api";
 import { formatCurrency, formatDate } from "../../../utils/format";
-import { downloadTodaySalesPdf } from "../../../utils/invoicePdf";
+import { downloadInvoicePdf, downloadTodaySalesPdf } from "../../../utils/invoicePdf";
 import styles from "./TodaySales.module.css";
 
 const formatInvoiceCount = (value) => Math.round(value).toLocaleString("en-IN");
 
 const TodaySalesPage = () => {
+  const navigate = useNavigate();
   const [report, setReport] = useState(null);
   const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);
@@ -38,11 +43,41 @@ const TodaySalesPage = () => {
     }
   };
 
+  const downloadInvoice = async (invoiceNumber) => {
+    setError("");
+    try {
+      const bill = await fetchBillRequest(invoiceNumber);
+      await downloadInvoicePdf(bill);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : String(requestError));
+    }
+  };
+
   const columns = [
-    { key: "invoice_number", label: "Invoice" },
-    { key: "customer_name", label: "Customer" },
+    { key: "invoice_number", label: "Invoice", render: (row) => <InvoiceNumber value={row.invoice_number} /> },
+    { key: "customer_name", label: "Customer", render: (row) => <CustomerName value={row.customer_name} /> },
     { key: "invoice_date", label: "Date", render: (row) => formatDate(row.invoice_date) },
     { key: "current_bill_amount", label: "Amount", render: (row) => formatCurrency(row.current_bill_amount) },
+    {
+      key: "actions",
+      label: "Actions",
+      render: (row) => (
+        <ListActions actions={[
+          {
+            icon: "view",
+            label: `View ${row.invoice_number}`,
+            tooltip: "View",
+            onClick: () => navigate(`/dashboard/bills/${encodeURIComponent(row.invoice_number)}`),
+          },
+          {
+            icon: "download",
+            label: `Download ${row.invoice_number}`,
+            tooltip: "Download",
+            onClick: () => downloadInvoice(row.invoice_number),
+          },
+        ]} />
+      ),
+    },
   ];
 
   return (

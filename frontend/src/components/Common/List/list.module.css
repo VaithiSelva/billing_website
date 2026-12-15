@@ -200,7 +200,7 @@
 .rowActions {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-2);
 }
 
 .rowActions button {
@@ -212,8 +212,9 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
-  color: var(--color-muted);
-  background: transparent;
+  color: var(--color-brand);
+  background: var(--color-brand-soft);
+  transition: color var(--motion-fast) ease, background-color var(--motion-fast) ease, filter var(--motion-fast) ease;
 }
 
 .rowActions button::after {
@@ -244,13 +245,20 @@
 }
 
 .rowActions button:hover:not(:disabled) {
-  color: var(--color-brand);
+  color: var(--color-brand-dark);
   background: var(--color-brand-soft);
+  filter: brightness(0.94);
+}
+
+.rowActions .dangerAction {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
 }
 
 .rowActions .dangerAction:hover:not(:disabled) {
   color: var(--color-danger);
   background: var(--color-danger-soft);
+  filter: brightness(0.94);
 }
 
 .rowActions button:disabled {

@@ -28,6 +28,10 @@
   overflow-wrap: anywhere;
 }
 
+.table td strong {
+  font-weight: 400;
+}
+
 .table tbody tr:last-child td {
   border-bottom: 0;
 }

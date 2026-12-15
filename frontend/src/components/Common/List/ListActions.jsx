@@ -8,7 +8,6 @@ const ListActions = ({ actions }) => (
         key={label}
         type="button"
         aria-label={label}
-        title={tooltip}
         data-tooltip={tooltip}
         className={danger ? styles.dangerAction : ""}
         disabled={disabled}

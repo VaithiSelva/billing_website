@@ -8,6 +8,17 @@ import { fetchDailyLimitRequest } from "../../services/api";
 import styles from "./DailyLimit.module.css";
 
 const formatCount = (value) => Number(value).toLocaleString("en-IN");
+const formatValue = (value, unit) => {
+  if (unit !== "bytes") return formatCount(value);
+  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+  let size = Number(value);
+  let unitIndex = 0;
+  while (size >= 1024 && unitIndex < units.length - 1) {
+    size /= 1024;
+    unitIndex += 1;
+  }
+  return `${size.toLocaleString("en-IN", { maximumFractionDigits: 1 })} ${units[unitIndex]}`;
+};
 
 const UsageCard = ({ title, used, limit, unit = "requests", caption, percentage: reportedPercentage }) => {
   const validUsage = Number.isFinite(Number(used)) && used != null;
@@ -30,8 +41,8 @@ const UsageCard = ({ title, used, limit, unit = "requests", caption, percentage:
           <Icon name={status === "high" ? "trend" : status === "warning" ? "clock" : "check"} size={16} />
         </span>
       </div>
-      <strong className={styles.value}>{validUsage ? formatCount(used) : "Unavailable"}</strong>
-      {validLimit ? (
+      <strong className={styles.value}>{validUsage ? formatValue(used, unit) : "Unavailable"}</strong>
+      {validUsage && validLimit ? (
         <>
           <div className={styles.progressMeta}>
             <span>{displayPercentage}% used</span>
@@ -49,8 +60,8 @@ const UsageCard = ({ title, used, limit, unit = "requests", caption, percentage:
             <span className={styles.progressFill} />
           </div>
           <div className={styles.limitMeta}>
-            <span>{formatCount(used)} {unit} used</span>
-            <span>{formatCount(remaining)} remaining of {formatCount(limit)}</span>
+            <span>{formatCount(used)} {unit === "bytes" ? "bytes" : unit} used</span>
+            <span>{formatValue(remaining, unit)} remaining of {formatValue(limit, unit)}</span>
           </div>
         </>
       ) : (
@@ -87,7 +98,7 @@ const DailyLimitPage = () => {
         <div>
           <span className={styles.eyebrow}>USAGE &amp; CAPACITY</span>
           <Heading>Daily limit monitor</Heading>
-          <Text>Track measured application activity and available platform quotas.</Text>
+          <Text>Live Cloudflare usage and application activity for today (UTC).</Text>
         </div>
         <Button variant="secondary" onClick={() => {
           setLoading(true);
@@ -113,15 +124,8 @@ const DailyLimitPage = () => {
       ) : (
         <>
           <section className={styles.section}>
-            <div className={styles.sectionHeading}><Heading as="h3">Workers</Heading><span>Requests and daily quota</span></div>
+            <div className={styles.sectionHeading}><Heading as="h3">Workers</Heading><span>Account requests and daily quota</span></div>
             <div className={styles.grid}>
-              <UsageCard
-                title="Application API requests today"
-                used={usage.api_request ?? 0}
-                limit={workers.dailyLimit}
-                percentage={workers.percentage}
-                caption="Application requests are counted locally; the Cloudflare quota needs account analytics access."
-              />
               <UsageCard
                 title="Cloudflare Worker requests"
                 used={workers.totalRequests}
@@ -132,18 +136,17 @@ const DailyLimitPage = () => {
             </div>
           </section>
           <section className={styles.section}>
-            <div className={styles.sectionHeading}><Heading as="h3">D1 database</Heading><span>Database consumption</span></div>
+            <div className={styles.sectionHeading}><Heading as="h3">D1 account usage</Heading><span>Daily row quotas and account storage</span></div>
             <div className={styles.grid}>
               <UsageCard title="Rows read" used={d1.rowsRead} limit={d1.rowsReadLimit} unit="rows" percentage={d1.rowsReadPercentage} />
               <UsageCard title="Rows written" used={d1.rowsWritten} limit={d1.rowsWrittenLimit} unit="rows" percentage={d1.rowsWrittenPercentage} />
-              <UsageCard title="Database storage" used={d1.storageBytes} limit={d1.storageLimitBytes} unit="bytes" percentage={d1.storagePercentage} />
+              <UsageCard title="Account storage" used={d1.storageBytes} limit={d1.storageLimitBytes} unit="bytes" percentage={d1.storagePercentage} />
             </div>
           </section>
           <section className={styles.section}>
             <div className={styles.sectionHeading}><Heading as="h3">Application activity today</Heading><span>Requests recorded by this app</span></div>
             <div className={styles.grid}>
               {Object.entries(usage)
-                .filter(([key]) => key !== "api_request")
                 .map(([key, value]) => (
                   <UsageCard
                     key={key}

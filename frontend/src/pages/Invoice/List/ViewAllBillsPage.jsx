@@ -5,7 +5,8 @@ import Button from "../../../components/Button/Button";
 import Modal from "../../../components/Modal/Modal";
 import Text from "../../../components/Text/Text";
 import DatePicker from "../../../components/BillFormFields/DatePicker";
-import SearchableDropdown from "../../../components/Common/Dropdown/SearchableDropdown";
+import Dropdown from "../../../components/Common/Dropdown/Dropdown";
+import InvoiceNumber from "../../../components/Common/List/InvoiceNumber";
 import ListActions from "../../../components/Common/List/ListActions";
 import SearchForm from "../../../components/Common/List/SearchForm";
 import ListView from "../../../components/Common/List/ListView";
@@ -62,7 +63,7 @@ const ViewAllBillsPage = () => {
   };
 
   const columns = [
-    { key: "id", label: "Invoice", render: (bill) => <strong className={styles.billId}>{bill.id}</strong> },
+    { key: "id", label: "Invoice", render: (bill) => <InvoiceNumber value={bill.id} /> },
     { key: "customerName", label: "Customer", render: (bill) => bill.customerName },
     { key: "date", label: "Date", render: (bill) => formatDate(bill.date) },
     { key: "total", label: "Amount", render: (bill) => <strong>{formatCurrency(getInvoiceTotals(bill).payable)}</strong> },
@@ -93,16 +94,18 @@ const ViewAllBillsPage = () => {
           searchForm={(
             <SearchForm
               filter={(
-                <SearchableDropdown
-                  options={ALL_BILL_SEARCH_OPTIONS}
+                <Dropdown
                   value={searchType}
                   onChange={(value) => {
                     setSearchType(value);
                     setSearch("");
                   }}
-                  ariaLabel="Search by field"
-                  placeholder="Choose search field"
-                />
+                  aria-label="Search by field"
+                >
+                  {ALL_BILL_SEARCH_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </Dropdown>
               )}
               onSubmit={searchBills}
               onClear={clearSearch}

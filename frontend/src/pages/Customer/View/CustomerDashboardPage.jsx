@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import AnimatedValue from "../../../components/AnimatedValue/AnimatedValue";
 import Button from "../../../components/Button/Button";
 import Card from "../../../components/Card/Card";
-import DashboardMetrics from "../../../components/DashboardMetrics/DashboardMetrics";
 import Icon from "../../../components/Icon/Icon";
-import ListHeader from "../../../components/Common/List/ListHeader";
-import Text from "../../../components/Text/Text";
+import { PRODUCTS } from "../../../constants/products";
 import { fetchCustomerDashboardRequest, updateCustomerRequest } from "../../../services/api";
 import { formatCurrency } from "../../../utils/format";
 import CustomerInvoiceHistory from "./CustomerInvoiceHistory";
@@ -13,6 +12,10 @@ import dashboardStyles from "../../Dashboard/style.module.css";
 import styles from "../Customer.module.css";
 
 const initials = (name = "") => name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+const formatInvoiceCount = (value) => Math.round(value).toLocaleString("en-IN");
+const formatWeight = (value) => `${(Number(value) || 0).toLocaleString("en-IN", {
+  maximumFractionDigits: 2,
+})} KG`;
 
 const CustomerDetails = ({ customer, editing, form, errors, saving, onChange, onSubmit, onEdit, onCancel }) => (
   <Card className={styles.detailsCard}>
@@ -130,58 +133,142 @@ const CustomerDashboardPage = () => {
   };
 
   const summary = data?.summary || {};
+  const invoiceCount = Number(summary.total_invoices) || 0;
+  const sales = (Number(summary.total_purchase_minor) || 0) / 100;
+  const products = PRODUCTS.map((product) => ({
+    ...product,
+    amount: (Number(summary[`product${product.id}_amount_minor`]) || 0) / 100,
+    weight: Number(summary[`product${product.id}_weight`]) || 0,
+  })).sort((first, second) => second.amount - first.amount);
+  const productSalesTotal = products.reduce((total, product) => total + product.amount, 0);
   const metrics = [
-    { key: "invoices", label: "Total invoices", value: summary.total_invoices || 0, format: (value) => Math.round(value).toLocaleString("en-IN"), icon: "receipt", tone: "bills" },
-    { key: "sales", label: "Total sales", value: (summary.total_purchase_minor || 0) / 100, format: formatCurrency, icon: "dollar", tone: "sales" },
-    ...[1, 2, 3, 4, 5].map((id) => ({
-      key: `product-${id}`,
-      label: `Product ${id}`,
-      value: summary[`product${id}_weight`] || 0,
-      format: (value) => `${Number(value).toFixed(1)} KG`,
-      detail: formatCurrency((summary[`product${id}_amount_minor`] || 0) / 100),
-    })),
+    { key: "sales", label: "Total sales", value: sales, format: formatCurrency, detail: "Across this customer’s bills", icon: "dollar", tone: "sales" },
+    { key: "invoices", label: "Total invoices", value: invoiceCount, format: formatInvoiceCount, detail: "Bills from this customer", icon: "receipt", tone: "bills" },
+    { key: "average", label: "Average invoice", value: invoiceCount ? sales / invoiceCount : 0, format: formatCurrency, detail: "Average bill value", icon: "sparkle", tone: "average" },
   ];
 
   return (
     <div className={styles.page}>
-      <ListHeader
-        title={data?.customer?.name || "Customer"}
-        description="Customer overview and invoice history."
-        actions={(
-          <Button variant="secondary" className={styles.backButton} onClick={() => navigate("/dashboard/customers")}>
-            <Icon name="arrowLeft" size={17} /> Back to customers
-          </Button>
-        )}
-      />
+      <header className={styles.customerPageHeader}>
+        <div>
+          <span className={styles.pageEyebrow}>CUSTOMER WORKSPACE</span>
+          <h1>Customer account</h1>
+          <p>Review billing activity, manage details, and browse invoices.</p>
+        </div>
+        <Button variant="secondary" className={styles.backButton} onClick={() => navigate("/dashboard/customers")}>
+          <Icon name="arrowLeft" size={17} /> Back to customers
+        </Button>
+      </header>
       {data?.customer && (
         <section className={styles.customerHero}>
-          <div className={styles.avatar} aria-hidden="true">{initials(data.customer.name)}</div>
-          <div className={styles.heroInfo}>
-            <h2>{data.customer.name}</h2>
-            <span><Icon name="users" size={15} /> Customer account</span>
+          <div className={styles.customerIdentity}>
+            <div className={styles.avatar} aria-hidden="true">{initials(data.customer.name)}</div>
+            <div className={styles.heroInfo}>
+              <span className={styles.identityEyebrow}><Icon name="users" size={15} /> CUSTOMER ACCOUNT</span>
+              <h2>{data.customer.name}</h2>
+            </div>
           </div>
           <div className={styles.heroContact}>
-            <div><span>Mobile</span><strong>{data.customer.phone}</strong></div>
-            <div><span>Address</span><strong>{data.customer.address || "Not provided"}</strong></div>
+            <div className={styles.contactCard}>
+              <span>Mobile number</span>
+              <strong>{data.customer.phone || "Not provided"}</strong>
+            </div>
+            <div className={styles.contactCard}>
+              <span>Address</span>
+              <strong>{data.customer.address || "Not provided"}</strong>
+            </div>
           </div>
         </section>
       )}
-      <div className={styles.tabs} role="tablist" aria-label="Customer sections">
-        {["dashboard", "details", "history"].map((name) => (
-          <button type="button" role="tab" aria-selected={tab === name} key={name}
-            className={tab === name ? styles.tabActive : ""} onClick={() => setTab(name)}>
-            {name === "dashboard" ? "Dashboard" : name === "details" ? "Details" : "Invoice history"}
+      <nav className={styles.tabs} role="tablist" aria-label="Customer sections">
+        {[
+          { id: "dashboard", label: "Overview", icon: "dashboard" },
+          { id: "details", label: "Details", icon: "users" },
+          { id: "history", label: "Invoice history", icon: "receipt" },
+        ].map((item) => (
+          <button
+            type="button"
+            role="tab"
+            id={`customer-tab-${item.id}`}
+            aria-selected={tab === item.id}
+            aria-controls={`customer-panel-${item.id}`}
+            key={item.id}
+            className={tab === item.id ? styles.tabActive : ""}
+            onClick={() => setTab(item.id)}
+          >
+            <Icon name={item.icon} size={17} />
+            <span>{item.label}</span>
           </button>
         ))}
-      </div>
-      {error && <Text role="alert">{error}</Text>}
-      {tab === "dashboard" && (
-        <div className={styles.tabContent}>
-          <DashboardMetrics metrics={metrics} label="Customer billing summary" className={dashboardStyles.stats} />
+      </nav>
+      {error && <div className={dashboardStyles.errorMessage} role="alert"><Icon name="info" size={18} />{error}</div>}
+      {tab === "dashboard" && data && (
+        <div className={styles.tabContent} role="tabpanel" id="customer-panel-dashboard" aria-labelledby="customer-tab-dashboard" tabIndex={0}>
+          <section className={dashboardStyles.metricGrid} aria-label="Customer billing summary">
+            {metrics.map((metric, index) => (
+              <article
+                className={dashboardStyles.metricCard}
+                key={metric.key}
+                style={{ animationDelay: `${index * 65}ms` }}
+              >
+                <div className={`${dashboardStyles.metricIcon} ${dashboardStyles[metric.tone]}`}>
+                  <Icon name={metric.icon} size={20} />
+                </div>
+                <span className={dashboardStyles.metricLabel}>{metric.label}</span>
+                <strong className={dashboardStyles.metricValue}>
+                  <AnimatedValue value={metric.value} format={metric.format} />
+                </strong>
+                <span className={dashboardStyles.metricDetail}>{metric.detail}</span>
+                <span className={dashboardStyles.metricAccent} aria-hidden="true" />
+              </article>
+            ))}
+          </section>
+          <section className={dashboardStyles.productSection} aria-labelledby="customer-product-performance-title">
+            <div className={dashboardStyles.sectionHeading}>
+              <div>
+                <span className={dashboardStyles.sectionEyebrow}>CATALOG PERFORMANCE</span>
+                <h2 id="customer-product-performance-title">Product sales</h2>
+                <p>Product quantities and revenue for this customer.</p>
+              </div>
+              <span className={dashboardStyles.productCount}>{products.length} PRODUCTS</span>
+            </div>
+            <div className={dashboardStyles.productGrid}>
+              {products.map((product, index) => {
+                const share = productSalesTotal > 0 ? Math.min(100, (product.amount / productSalesTotal) * 100) : 0;
+                return (
+                  <article
+                    className={`${dashboardStyles.productCard} ${dashboardStyles[`productTone${index % 5}`]}`}
+                    key={product.id}
+                  >
+                    <div className={dashboardStyles.productCardTop}>
+                      <span className={dashboardStyles.productIcon}><Icon name="trend" size={18} /></span>
+                      <span className={dashboardStyles.productRank}>{String(index + 1).padStart(2, "0")}</span>
+                    </div>
+                    <span className={dashboardStyles.productName}>{product.name}</span>
+                    <strong className={dashboardStyles.productAmount}>{formatCurrency(product.amount)}</strong>
+                    <div
+                      className={dashboardStyles.productProgress}
+                      role="progressbar"
+                      aria-label={`${product.name} share of customer product sales`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(share)}
+                    >
+                      <span style={{ width: `${share}%` }} />
+                    </div>
+                    <div className={dashboardStyles.productFoot}>
+                      <span>{formatWeight(product.weight)} sold</span>
+                      <strong>{Math.round(share)}%</strong>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
         </div>
       )}
-      {tab === "details" && (
-        <div className={styles.tabContent}>
+      {tab === "details" && data && (
+        <div className={styles.tabContent} role="tabpanel" id="customer-panel-details" aria-labelledby="customer-tab-details" tabIndex={0}>
           <CustomerDetails
             customer={data?.customer}
             editing={editing}
@@ -195,9 +282,13 @@ const CustomerDashboardPage = () => {
           />
         </div>
       )}
-      {tab === "history" && (
-        <div className={styles.tabContent}>
-          <CustomerInvoiceHistory customerId={customerId} onDeleted={refreshSummary} />
+      {tab === "history" && data && (
+        <div className={styles.tabContent} role="tabpanel" id="customer-panel-history" aria-labelledby="customer-tab-history" tabIndex={0}>
+          <CustomerInvoiceHistory
+            customerId={customerId}
+            customerName={data?.customer?.name}
+            onDeleted={refreshSummary}
+          />
         </div>
       )}
     </div>

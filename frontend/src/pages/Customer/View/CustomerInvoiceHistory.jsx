@@ -2,10 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import Button from "../../../components/Button/Button";
+import DatePicker from "../../../components/BillFormFields/DatePicker";
 import ListActions from "../../../components/Common/List/ListActions";
+import CustomerName from "../../../components/Common/List/CustomerName";
+import InvoiceNumber from "../../../components/Common/List/InvoiceNumber";
 import ListView from "../../../components/Common/List/ListView";
 import Modal from "../../../components/Modal/Modal";
-import SearchableDropdown from "../../../components/Common/Dropdown/SearchableDropdown";
+import Dropdown from "../../../components/Common/Dropdown/Dropdown";
 import SearchForm from "../../../components/Common/List/SearchForm";
 import Text from "../../../components/Text/Text";
 import { INVOICE_SEARCH_OPTIONS } from "../../../constants/invoiceSearchOptions";
@@ -18,7 +21,7 @@ import styles from "../Customer.module.css";
 
 const EMPTY_HISTORY = { bills: [], pagination: { total: 0 }, nextCursor: null };
 
-const CustomerInvoiceHistory = ({ customerId, onDeleted }) => {
+const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [history, setHistory] = useState(EMPTY_HISTORY);
@@ -27,7 +30,7 @@ const CustomerInvoiceHistory = ({ customerId, onDeleted }) => {
   const [error, setError] = useState("");
   const [searchType, setSearchType] = useState("invoice");
   const [searchInput, setSearchInput] = useState("");
-  const [appliedSearch, setAppliedSearch] = useState("");
+  const [appliedFilters, setAppliedFilters] = useState({ search: "", searchType: "invoice" });
   const [refreshKey, setRefreshKey] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -35,14 +38,14 @@ const CustomerInvoiceHistory = ({ customerId, onDeleted }) => {
 
   useEffect(() => {
     let active = true;
-    fetchBillsRequest({ limit: 15, customerId, search: appliedSearch, searchType })
+    fetchBillsRequest({ limit: 15, customerId, ...appliedFilters })
       .then((result) => active && setHistory(result))
       .catch((requestError) => {
         if (active) setError(requestError instanceof Error ? requestError.message : String(requestError));
       })
       .finally(() => active && setLoading(false));
     return () => { active = false; };
-  }, [appliedSearch, customerId, refreshKey, searchType]);
+  }, [appliedFilters, customerId, refreshKey]);
 
   const loadMore = useCallback(async () => {
     if (!history.nextCursor || loadingMore) return;
@@ -52,8 +55,7 @@ const CustomerInvoiceHistory = ({ customerId, onDeleted }) => {
       const result = await fetchBillsRequest({
         limit: 15,
         customerId,
-        search: appliedSearch,
-        searchType,
+        ...appliedFilters,
         cursor: history.nextCursor,
       });
       setHistory((current) => ({
@@ -65,7 +67,7 @@ const CustomerInvoiceHistory = ({ customerId, onDeleted }) => {
     } finally {
       setLoadingMore(false);
     }
-  }, [appliedSearch, customerId, history.nextCursor, loadingMore, searchType]);
+  }, [appliedFilters, customerId, history.nextCursor, loadingMore]);
 
   const removeInvoice = async () => {
     setDeleting(true);
@@ -85,7 +87,8 @@ const CustomerInvoiceHistory = ({ customerId, onDeleted }) => {
   };
 
   const columns = useMemo(() => [
-    { key: "id", label: "Invoice" },
+    { key: "id", label: "Invoice", render: (bill) => <InvoiceNumber value={bill.id} /> },
+    { key: "customerName", label: "Customer", render: () => <CustomerName value={customerName || "-"} /> },
     { key: "date", label: "Date", render: (bill) => formatDate(bill.date) },
     { key: "total", label: "Amount", render: (bill) => formatCurrency(getInvoiceTotals(bill).payable) },
     {
@@ -100,7 +103,7 @@ const CustomerInvoiceHistory = ({ customerId, onDeleted }) => {
         ]} />
       ),
     },
-  ], [navigate]);
+  ], [customerName, navigate]);
 
   return (
     <>
@@ -115,43 +118,61 @@ const CustomerInvoiceHistory = ({ customerId, onDeleted }) => {
         searchForm={(
           <SearchForm
             filter={(
-              <SearchableDropdown
-                options={INVOICE_SEARCH_OPTIONS}
+              <Dropdown
                 value={searchType}
                 onChange={(value) => {
-                  setLoading(true);
                   setError("");
                   setSearchInput("");
                   setSearchType(value);
-                  if (appliedSearch) setAppliedSearch("");
                 }}
-                ariaLabel="Search by field"
-                placeholder="Choose search field"
-              />
+                aria-label="Search by field"
+              >
+                {INVOICE_SEARCH_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </Dropdown>
             )}
             onSubmit={(event) => {
               event.preventDefault();
               setLoading(true);
               setError("");
               const nextSearch = searchInput.trim();
-              if (nextSearch === appliedSearch) setRefreshKey((current) => current + 1);
-              else setAppliedSearch(nextSearch);
+              const nextFilters = { search: nextSearch, searchType };
+              if (nextFilters.search === appliedFilters.search
+                && nextFilters.searchType === appliedFilters.searchType) {
+                setRefreshKey((current) => current + 1);
+              } else {
+                setAppliedFilters(nextFilters);
+              }
             }}
             onClear={() => {
               setLoading(true);
               setError("");
               setSearchInput("");
-              if (!appliedSearch) setRefreshKey((current) => current + 1);
-              else setAppliedSearch("");
+              if (appliedFilters.search) {
+                setAppliedFilters({ search: "", searchType });
+              } else {
+                setRefreshKey((current) => current + 1);
+              }
             }}
           >
-            <input
-              type={searchType === "date" ? "date" : "search"}
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search invoice history"
-              aria-label={searchType === "date" ? "Search by invoice date" : "Search by invoice number"}
-            />
+            {searchType === "date" ? (
+              <DatePicker
+                value={searchInput}
+                onChange={setSearchInput}
+                placeholder="Select invoice date"
+                hideLabel
+                clearable={false}
+              />
+            ) : (
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Search invoice history"
+                aria-label="Search by invoice number"
+              />
+            )}
           </SearchForm>
         )}
         loadMore={!loading && history.nextCursor && {
