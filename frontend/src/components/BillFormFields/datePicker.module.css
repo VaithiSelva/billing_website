@@ -33,7 +33,7 @@
 }
 
 .trigger:hover,
-.trigger:focus {
+.trigger:focus-visible {
   border-color: var(--color-brand);
   outline: none;
   box-shadow: 0 0 0 3px rgba(var(--color-brand-rgb), 0.12);
@@ -53,103 +53,103 @@
   z-index: 30;
   top: calc(100% + 8px);
   left: 0;
-  width: min(280px, calc(100vw - 48px));
+  width: min(320px, calc(100vw - 32px));
   padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--shadow-modal);
+  animation: calendar-enter var(--motion-fast) var(--motion-ease) both;
 }
 
-.calendarHeader {
-  display: grid;
-  grid-template-columns: 40px 1fr 40px;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
+@keyframes calendar-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-.calendarHeader button {
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-brand);
+.calendar :global(.react-calendar) {
+  width: 100%;
+  border: 0;
+  color: var(--color-ink);
   background: var(--color-surface);
-  font-size: 1.5rem;
+  font-family: inherit;
 }
 
-.calendarHeader div {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-1);
+.calendar :global(.react-calendar__navigation) {
+  margin-bottom: var(--space-2);
 }
 
-.calendarHeader strong {
+.calendar :global(.react-calendar__navigation button) {
+  min-width: 36px;
+  border-radius: var(--radius-sm);
+  color: var(--color-brand-dark);
+  background: var(--color-surface);
   font-size: var(--font-sm);
 }
 
-.calendarHeader select {
-  min-height: 32px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-ink);
-  background: var(--color-surface);
-  font-size: var(--font-xs);
-}
-
-.weekdays,
-.days {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
-}
-
-.weekdays {
-  margin-bottom: var(--space-1);
-  color: var(--color-muted);
-  font-size: 0.65rem;
-  text-align: center;
-}
-
-.days button {
-  aspect-ratio: 1;
-  min-width: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  color: var(--color-ink);
-  background: transparent;
-  font-size: var(--font-xs);
-}
-
-.days button:hover {
+.calendar :global(.react-calendar__navigation button:enabled:hover),
+.calendar :global(.react-calendar__navigation button:enabled:focus) {
   background: var(--color-brand-soft);
 }
 
-.outside {
-  opacity: 0.35;
+.calendar :global(.react-calendar__month-view__weekdays) {
+  color: var(--color-muted);
+  font-size: var(--font-xs);
+  text-decoration: none;
 }
 
-.days .selected,
-.days .selected:hover {
-  color: #fff;
+.calendar :global(.react-calendar__month-view__days__day--weekend) {
+  color: var(--color-ink);
+}
+
+.calendar :global(.react-calendar__month-view__days__day--neighboringMonth) {
+  color: var(--color-faint);
+}
+
+.calendar :global(.react-calendar__tile:disabled) {
+  color: var(--color-faint);
+  background: var(--color-panel);
+}
+
+.calendar :global(.react-calendar__tile) {
+  min-height: 38px;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  background: transparent;
+  font-size: var(--font-sm);
+}
+
+.calendar :global(.react-calendar__tile:enabled:hover),
+.calendar :global(.react-calendar__tile:enabled:focus) {
+  color: var(--color-brand-dark);
+  background: var(--color-brand-soft);
+}
+
+.calendar :global(.react-calendar__tile--now) {
+  color: var(--color-brand-dark);
+  background: var(--color-brand-soft);
+}
+
+.calendar :global(.react-calendar__tile--active),
+.calendar :global(.react-calendar__tile--active:enabled:hover),
+.calendar :global(.react-calendar__tile--active:enabled:focus) {
+  color: var(--color-surface);
   background: var(--color-brand);
 }
 
-.calendarActions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: var(--space-2);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--color-border);
-}
-
 .clearButton {
-  min-height: 34px;
-  padding: 0 var(--space-3);
+  width: 100%;
+  min-height: 36px;
+  margin-top: var(--space-2);
   border: 0;
   border-radius: var(--radius-sm);
-  color: var(--color-brand);
+  color: var(--color-brand-dark);
   background: var(--color-brand-soft);
   font-size: var(--font-xs);
   font-weight: 700;
@@ -179,20 +179,5 @@
     bottom: 16px;
     left: 16px;
     width: auto;
-    max-height: calc(100vh - 32px);
-    overflow-y: auto;
-  }
-
-  .calendarHeader {
-    grid-template-columns: 34px 1fr 34px;
-  }
-
-  .calendarHeader button {
-    width: 32px;
-    height: 32px;
-  }
-
-  .days button {
-    max-height: 36px;
   }
 }

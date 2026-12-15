@@ -1,0 +1,152 @@
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import Button from "../../../components/Button/Button";
+import Modal from "../../../components/Modal/Modal";
+import Text from "../../../components/Text/Text";
+import DatePicker from "../../../components/BillFormFields/DatePicker";
+import SearchableDropdown from "../../../components/Common/Dropdown/SearchableDropdown";
+import ListActions from "../../../components/Common/List/ListActions";
+import SearchForm from "../../../components/Common/List/SearchForm";
+import ListView from "../../../components/Common/List/ListView";
+import { deleteBill, fetchBills, loadMoreBills } from "../../../redux/billSlice";
+import { formatCurrency, formatDate } from "../../../utils/format";
+import { getInvoiceTotals } from "../../../utils/invoiceData";
+import { downloadInvoicePdf } from "../../../utils/invoicePdf";
+import { ALL_BILL_SEARCH_OPTIONS } from "../../../constants/invoiceSearchOptions";
+import styles from "./style.module.css";
+
+const ViewAllBillsPage = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const bills = useSelector((state) => state.bills.bills);
+  const pagination = useSelector((state) => state.bills.pagination);
+  const nextCursor = useSelector((state) => state.bills.nextCursor);
+  const billsLoading = useSelector((state) => state.bills.loading);
+  const loadingMore = useSelector((state) => state.bills.loadingMore);
+  const billsError = useSelector((state) => state.bills.error);
+  const [searchType, setSearchType] = useState("customer");
+  const [search, setSearch] = useState("");
+  const [applied, setApplied] = useState({ search: "", searchType: "customer", date: "" });
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+  const listLoading = billsLoading && !loadingMore;
+
+  useEffect(() => {
+    dispatch(fetchBills({ limit: 15, ...applied }));
+  }, [applied, dispatch]);
+
+  const searchBills = (event) => {
+    event.preventDefault();
+    setApplied({ search, searchType, date: "" });
+  };
+
+  const clearSearch = () => {
+    setSearch("");
+    setSearchType("customer");
+    setApplied({ search: "", searchType: "customer", date: "" });
+  };
+
+  const confirmDelete = async () => {
+    setDeleting(true);
+    setError("");
+    try {
+      await dispatch(deleteBill(deleteTarget.id)).unwrap();
+      setDeleteTarget(null);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : String(requestError));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const columns = [
+    { key: "id", label: "Invoice", render: (bill) => <strong className={styles.billId}>{bill.id}</strong> },
+    { key: "customerName", label: "Customer", render: (bill) => bill.customerName },
+    { key: "date", label: "Date", render: (bill) => formatDate(bill.date) },
+    { key: "total", label: "Amount", render: (bill) => <strong>{formatCurrency(getInvoiceTotals(bill).payable)}</strong> },
+    {
+      key: "actions",
+      label: "Actions",
+      render: (bill) => (
+        <ListActions actions={[
+          { icon: "view", label: `View ${bill.id}`, tooltip: "View", onClick: () => navigate(`/dashboard/bills/${encodeURIComponent(bill.id)}`) },
+          { icon: "edit", label: `Edit ${bill.id}`, tooltip: "Edit", onClick: () => navigate(`/dashboard/bills/${encodeURIComponent(bill.id)}/edit`) },
+          { icon: "download", label: `Download ${bill.id}`, tooltip: "Download", onClick: () => downloadInvoicePdf(bill).catch((downloadError) => setError(downloadError.message)) },
+          { icon: "trash", label: `Delete ${bill.id}`, tooltip: "Delete", danger: true, onClick: () => setDeleteTarget(bill) },
+        ]} />
+      ),
+    },
+  ];
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.invoiceList}>
+        <ListView
+          title="All invoices"
+          description={`${pagination.total} invoice${pagination.total === 1 ? "" : "s"} in your workspace`}
+          columns={columns}
+          data={bills}
+          loading={listLoading}
+          emptyMessage="No invoices match your search."
+          searchForm={(
+            <SearchForm
+              filter={(
+                <SearchableDropdown
+                  options={ALL_BILL_SEARCH_OPTIONS}
+                  value={searchType}
+                  onChange={(value) => {
+                    setSearchType(value);
+                    setSearch("");
+                  }}
+                  ariaLabel="Search by field"
+                  placeholder="Choose search field"
+                />
+              )}
+              onSubmit={searchBills}
+              onClear={clearSearch}
+            >
+              {searchType === "date" ? (
+                <DatePicker
+                  value={search}
+                  onChange={setSearch}
+                  placeholder="Select invoice date"
+                  hideLabel
+                  clearable={true}
+                />
+              ) : (
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder={searchType === "customer" ? "Search customer name" : "Search invoice number"}
+                  aria-label={searchType === "customer" ? "Search customer name" : "Search invoice number"}
+                />
+              )}
+            </SearchForm>
+          )}
+          loadMore={nextCursor && !listLoading && {
+            onClick: () => dispatch(loadMoreBills({ limit: 15, cursor: nextCursor, ...applied })),
+            loading: loadingMore,
+            label: "Load more invoices",
+            loadingLabel: "Loading more invoices…",
+          }}
+        />
+      </div>
+      {error && <Text role="alert">{String(error)}</Text>}
+      {billsError && <Text role="alert">{billsError}</Text>}
+      {deleteTarget && (
+        <Modal title="Delete this invoice?" onClose={() => setDeleteTarget(null)} size="small">
+          <Text className={styles.confirmText}>This permanently removes invoice <strong>{deleteTarget.id}</strong>.</Text>
+          <div className={styles.modalActions}>
+            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
+            <Button variant="danger" loading={deleting} onClick={confirmDelete}>Delete invoice</Button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+};
+
+export default ViewAllBillsPage;

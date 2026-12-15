@@ -1,7 +1,7 @@
 .scroll {
   width: 100%;
   min-width: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .table {
@@ -30,6 +30,14 @@
 
 .table tbody tr:last-child td {
   border-bottom: 0;
+}
+
+.table tbody tr:not(:last-child) td {
+  transition: background-color var(--motion-fast) ease;
+}
+
+.table tbody tr:hover td {
+  background-color: rgba(var(--color-brand-rgb), 0.035);
 }
 
 .empty {
@@ -62,6 +70,16 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-surface);
+    transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
+  }
+
+  .table tbody tr:hover {
+    border-color: var(--color-border-strong);
+    box-shadow: 0 4px 12px rgba(27, 52, 48, 0.045);
+  }
+
+  .table tbody tr:hover td {
+    background-color: transparent;
   }
 
   .table td {

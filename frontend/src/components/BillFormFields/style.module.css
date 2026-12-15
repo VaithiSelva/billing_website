@@ -6,9 +6,9 @@
 .section {
   min-width: 0;
   overflow: visible;
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-panel);
+  background: var(--color-surface);
 }
 
 .disabledSection {
@@ -46,7 +46,8 @@
 }
 
 .sectionToggle strong {
-  font-size: var(--font-md);
+  font-size: var(--font-lg);
+  letter-spacing: -0.02em;
 }
 
 .sectionToggle em {
@@ -69,6 +70,26 @@
   display: grid;
   gap: var(--space-5);
   padding: 0 var(--space-5) var(--space-5);
+}
+
+.customerSelector {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.customerAddButton {
+  min-height: 46px;
+  border: 1px solid var(--color-brand) !important;
+  color: var(--color-brand-dark) !important;
+  background: var(--color-brand-soft) !important;
+  box-shadow: none !important;
+  white-space: nowrap;
+}
+
+.customerAddButton:hover {
+  background: var(--color-success-soft) !important;
 }
 
 .customerGrid {
@@ -124,7 +145,7 @@
   width: 44px;
   height: 46px;
   place-items: center;
-  border: 1px solid #e8b9be;
+  border: 1px solid var(--color-danger);
   border-radius: var(--radius-md);
   color: var(--color-danger);
   background: var(--color-danger-soft);
@@ -138,8 +159,16 @@
 .addProduct {
   width: 100%;
   min-height: 48px;
-  color: #fff;
-  background: var(--color-success);
+  margin-top: var(--space-2);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-brand) !important;
+  color: var(--color-brand-dark) !important;
+  background: var(--color-brand-soft) !important;
+  box-shadow: none !important;
+}
+
+.addProduct:hover {
+  background: var(--color-success-soft) !important;
 }
 
 .arrayError {
@@ -189,6 +218,14 @@
   .otherGrid {
     grid-template-columns: 1fr;
     gap: var(--space-3);
+  }
+
+  .customerSelector {
+    grid-template-columns: 1fr;
+  }
+
+  .customerAddButton {
+    width: 100%;
   }
 
   .sectionToggle {
@@ -241,7 +278,4 @@
     padding: var(--space-2);
   }
 
-  .addProduct {
-    min-height: 44px;
-  }
 }

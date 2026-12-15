@@ -19,6 +19,10 @@
   cursor: not-allowed;
 }
 
+.button:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
 .small {
   min-height: 36px;
   padding: var(--space-2) var(--space-3);

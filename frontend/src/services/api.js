@@ -3,7 +3,9 @@ const API_BASE_URL = (
 ).replace(/\/+$/, "");
 export const apiConfigured = Boolean(API_BASE_URL);
 
-export const apiRequest = async (path, options = {}) => {
+const inFlightGetRequests = new Map();
+
+const executeApiRequest = async (path, options = {}) => {
   if (!API_BASE_URL) {
     throw new Error("VITE_API_BASE_URL is not configured.");
   }
@@ -31,6 +33,23 @@ export const apiRequest = async (path, options = {}) => {
     throw new Error(result?.message || `Request failed with status ${response.status}.`);
   }
   return result;
+};
+
+export const apiRequest = (path, options = {}) => {
+  const method = (options.method || "GET").toUpperCase();
+  if (method !== "GET" || options.signal) return executeApiRequest(path, options);
+
+  const key = `${path}\n${options.credentials || "include"}\n${JSON.stringify(options.headers || {})}`;
+  const existingRequest = inFlightGetRequests.get(key);
+  if (existingRequest) return existingRequest;
+
+  const request = executeApiRequest(path, options);
+  inFlightGetRequests.set(key, request);
+  request.then(
+    () => inFlightGetRequests.delete(key),
+    () => inFlightGetRequests.delete(key),
+  );
+  return request;
 };
 
 export const submitRequest = async (url, values) => {
@@ -62,30 +81,8 @@ export const fetchBillsRequest = async (filters = {}) => {
   return {
     bills,
     pagination: result?.pagination || { page: 1, limit: bills.length, total: bills.length, pages: 1 },
+    nextCursor: result?.nextCursor || null,
   };
-};
-
-export const fetchAllBillsRequest = async (filters = {}) => {
-  const bills = [];
-  let page = 1;
-  let pages = 1;
-  do {
-    const params = new URLSearchParams();
-    for (const [key, value] of Object.entries(filters)) {
-      if (value !== "" && value != null) params.set(key, String(value));
-    }
-    params.set("page", String(page));
-    params.set("limit", "100");
-    const result = await apiRequest(`/bills/export?${params.toString()}`);
-    if (!Array.isArray(result?.bills) || !result?.pagination) {
-      throw new Error("The invoice export API response is invalid.");
-    }
-    bills.push(...result.bills);
-    pages = result.pagination.pages;
-    page += 1;
-  }
-  while (page <= pages);
-  return bills;
 };
 
 export const fetchDashboardSummaryRequest = async () => {
@@ -127,3 +124,48 @@ export const deleteBillRequest = (id) => apiRequest(`/bills/${encodeURIComponent
 export const deleteAllBillsRequest = () => apiRequest("/bills", {
   method: "DELETE",
 });
+
+export const fetchProductsRequest = async () => {
+  const result = await apiRequest("/products");
+  if (!Array.isArray(result?.products)) {
+    throw new Error("The products API response is invalid.");
+  }
+  return result.products;
+};
+
+export const fetchCustomersRequest = async (filters = {}) => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== "" && value != null) params.set(key, String(value));
+  }
+  const result = await apiRequest(`/customers${params.size ? `?${params}` : ""}`);
+  if (!Array.isArray(result?.customers)) {
+    throw new Error("The customers API response is invalid.");
+  }
+  return result;
+};
+
+export const fetchCustomerRequest = (phone) =>
+  apiRequest(`/customers/${encodeURIComponent(phone)}`).then((result) => result?.customer);
+
+export const createCustomerRequest = (customer) =>
+  apiRequest("/customers", {
+    method: "POST",
+    body: JSON.stringify(customer),
+  }).then((result) => result?.customer);
+
+export const fetchCustomerDashboardRequest = (customerId) =>
+  apiRequest(`/customers/${encodeURIComponent(customerId)}/summary`);
+
+export const updateCustomerRequest = (customerId, customer) =>
+  apiRequest(`/customers/${encodeURIComponent(customerId)}`, {
+    method: "PUT",
+    body: JSON.stringify(customer),
+  }).then((result) => result?.customer);
+
+export const deleteCustomerRequest = (customerId) =>
+  apiRequest(`/customers/${encodeURIComponent(customerId)}`, { method: "DELETE" });
+
+export const fetchTodaySalesRequest = () => apiRequest("/reports/today");
+
+export const fetchDailyLimitRequest = () => apiRequest("/daily-limit");

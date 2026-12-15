@@ -1,6 +1,9 @@
 import { requireAuth } from "./middleware/auth.js";
 import { handleAuthRoute } from "./routes/auth.js";
 import { handleInvoiceRoute } from "./routes/invoices.js";
+import { handleCustomerRoute } from "./routes/customers.js";
+import { handleReportRoute } from "./routes/reports.js";
+import { recordUsage } from "./db/usage.js";
 
 const json = (body, status) => Response.json(body, { status });
 
@@ -63,9 +66,22 @@ export default {
         if (!session) {
           response = json({ message: "Authentication required." }, 401);
         } else {
-          response = await handleInvoiceRoute(request, env, url)
+          response = await handleCustomerRoute(request, env, url)
+            || await handleReportRoute(request, env, url)
+            || await handleInvoiceRoute(request, env, url)
             || json({ message: "Not found." }, 404);
         }
+      }
+      let usageEvent = "api_request";
+      if (request.method === "POST" && url.pathname === "/bills") usageEvent = "invoice_create";
+      else if (request.method === "PUT" && url.pathname.startsWith("/bills/")) usageEvent = "invoice_edit";
+      else if (request.method === "DELETE" && url.pathname.startsWith("/bills/")) usageEvent = "invoice_delete";
+      else if (request.method === "GET" && url.pathname === "/bills" && url.searchParams.has("search")) usageEvent = "search_request";
+      else if (request.method === "GET" && url.pathname.startsWith("/bills/")) usageEvent = "view_request";
+      try {
+        await recordUsage(env.DB, usageEvent);
+      } catch (usageError) {
+        console.error("Usage tracking failed.", usageError);
       }
       return origin && allowedOrigin ? addCorsHeaders(response, origin) : response;
     } catch (error) {

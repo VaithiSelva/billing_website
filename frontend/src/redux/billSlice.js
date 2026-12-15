@@ -8,6 +8,9 @@ import {
 } from "../services/api";
 
 export const fetchBills = createAsyncThunk("bills/fetch", fetchBillsRequest);
+export const loadMoreBills = createAsyncThunk("bills/loadMore", fetchBillsRequest, {
+  condition: (_, { getState }) => !getState().bills.loadingMore,
+});
 export const createBill = createAsyncThunk("bills/create", createBillRequest);
 
 export const updateBill = createAsyncThunk("bills/update", async (bill, { getState }) => {
@@ -27,8 +30,10 @@ const billSlice = createSlice({
   name: "bills",
   initialState: {
     bills: [],
-    pagination: { page: 1, limit: 50, total: 0, pages: 0 },
+    pagination: { page: 1, limit: 15, total: 0, pages: 0 },
+    nextCursor: null,
     loading: false,
+    loadingMore: false,
     error: "",
   },
   reducers: {},
@@ -44,7 +49,29 @@ const billSlice = createSlice({
         state.currentFetchId = null;
         state.bills = action.payload.bills;
         state.pagination = action.payload.pagination;
+        state.nextCursor = action.payload.nextCursor;
         state.loading = false;
+      })
+      .addCase(loadMoreBills.pending, (state) => {
+        state.loading = true;
+        state.loadingMore = true;
+        state.error = "";
+      })
+      .addCase(loadMoreBills.fulfilled, (state, action) => {
+        const existingIds = new Set(state.bills.map((bill) => bill.id));
+        state.bills = [
+          ...state.bills,
+          ...action.payload.bills.filter((bill) => !existingIds.has(bill.id)),
+        ];
+        state.pagination = action.payload.pagination;
+        state.nextCursor = action.payload.nextCursor;
+        state.loading = false;
+        state.loadingMore = false;
+      })
+      .addCase(loadMoreBills.rejected, (state, action) => {
+        state.loading = false;
+        state.loadingMore = false;
+        state.error = action.error.message || "The bill request failed.";
       })
       .addCase(createBill.fulfilled, (state, action) => {
         state.bills.unshift(action.payload);
@@ -62,7 +89,8 @@ const billSlice = createSlice({
       })
       .addCase(deleteAllBills.fulfilled, (state) => {
         state.bills = [];
-        state.pagination = { page: 1, limit: 50, total: 0, pages: 0 };
+        state.pagination = { page: 1, limit: 15, total: 0, pages: 0 };
+        state.loadingMore = false;
       })
       .addCase(fetchBills.rejected, (state, action) => {
         if (state.currentFetchId !== action.meta.requestId) return;

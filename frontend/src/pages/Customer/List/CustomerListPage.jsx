@@ -1,0 +1,127 @@
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Button from "../../../components/Button/Button";
+import Icon from "../../../components/Icon/Icon";
+import Text from "../../../components/Text/Text";
+import ListActions from "../../../components/Common/List/ListActions";
+import ListView from "../../../components/Common/List/ListView";
+import SearchForm from "../../../components/Common/List/SearchForm";
+import { useCustomers } from "../../../hooks/useCustomers";
+import CustomerModal from "../components/CustomerModal";
+import styles from "../Customer.module.css";
+import { deleteCustomerRequest } from "../../../services/api";
+import Modal from "../../../components/Modal/Modal";
+
+const CustomerListPage = () => {
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const navigate = useNavigate();
+  const {
+    customers,
+    loading,
+    loadingMore,
+    hasMore,
+    loadMore,
+    error,
+  } = useCustomers(search, refreshKey, 15);
+  const columns = useMemo(() => [
+    { key: "name", label: "Customer", render: (customer) => <strong>{customer.name}</strong> },
+    { key: "phone", label: "Mobile" },
+    { key: "address", label: "Address", render: (customer) => customer.address || "-" },
+    { key: "total_invoices", label: "Invoices" },
+    { key: "total_purchase_minor", label: "Total purchase", render: (customer) => `₹${((customer.total_purchase_minor || 0) / 100).toFixed(2)}` },
+    {
+      key: "actions",
+      label: "Actions",
+      render: (customer) => (
+        <ListActions actions={[
+          { icon: "view", label: `View ${customer.name}`, tooltip: "View", onClick: () => navigate(`/dashboard/customers/${encodeURIComponent(customer.id)}`) },
+          { icon: "edit", label: `Edit ${customer.name}`, tooltip: "Edit", onClick: () => navigate(`/dashboard/customers/${encodeURIComponent(customer.id)}?edit=1`) },
+          { icon: "trash", label: `Delete ${customer.name}`, tooltip: "Delete", danger: true, onClick: () => setDeleteTarget(customer) },
+        ]} />
+      ),
+    },
+  ], [navigate]);
+
+  return (
+    <div className={styles.page}>
+      {error && <Text role="alert">{error}</Text>}
+      <ListView
+        title="Customers"
+        description="Search and manage customer records."
+        actions={(
+          <Button onClick={() => setModalOpen(true)}>
+            <Icon name="plus" size={17} /> Add new customer
+          </Button>
+        )}
+        columns={columns}
+        data={customers}
+        loading={loading}
+        emptyMessage="No customers found."
+        searchForm={(
+          <SearchForm
+            onSubmit={(event) => {
+              event.preventDefault();
+              setSearch(searchInput.trim());
+            }}
+            onClear={() => {
+              setSearchInput("");
+              setSearch("");
+            }}
+            searchLabel="Search"
+            clearLabel="Clear"
+          >
+            <input
+              type="search"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Search name, mobile, or address"
+              aria-label="Search customers"
+            />
+          </SearchForm>
+        )}
+        loadMore={!loading && hasMore && {
+          onClick: loadMore,
+          loading: loadingMore,
+          label: "Load more customers",
+          loadingLabel: "Loading more customers…",
+        }}
+      />
+      <CustomerModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSaved={(customer) => {
+          setModalOpen(false);
+          setRefreshKey((value) => value + 1);
+          setSearchInput(customer?.name || "");
+          setSearch(customer?.name || "");
+        }}
+      />
+      {deleteTarget && (
+        <Modal title="Delete customer?" onClose={() => setDeleteTarget(null)} size="small">
+          <Text>Customers with saved invoices cannot be deleted.</Text>
+          {deleteError && <Text role="alert">{deleteError}</Text>}
+          <div className={styles.actions}>
+            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
+            <Button variant="danger" onClick={async () => {
+              setDeleteError("");
+              try {
+                await deleteCustomerRequest(deleteTarget.id);
+                setDeleteTarget(null);
+                setRefreshKey((value) => value + 1);
+              } catch (requestError) {
+                setDeleteError(requestError instanceof Error ? requestError.message : String(requestError));
+              }
+            }}>Delete</Button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+};
+
+export default CustomerListPage;

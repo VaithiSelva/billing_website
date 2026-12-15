@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../../redux/authSlice";
-import { fetchBills } from "../../redux/billSlice";
-import { apiConfigured, logoutRequest } from "../../services/api";
+import { logoutRequest } from "../../services/api";
 import Sidebar from "../Sidebar/Sidebar";
 import Header from "../Header/Header";
 import Modal from "../Modal/Modal";
@@ -14,7 +13,9 @@ const pageDetails = {
   "/dashboard": ["Overview", "A clear view of your billing activity."],
   "/dashboard/create-bill": ["Create bill", "Create and save a customer invoice."],
   "/dashboard/bills": ["All bills", "Search, review, and manage your invoices."],
-  "/dashboard/downloads": ["Download bills", "Export individual invoices or your full register."],
+  "/dashboard/customers": ["Customers", "Search and manage customer records."],
+  "/dashboard/reports/today": ["Today sales", "Review and download today's sales report."],
+  "/dashboard/daily-limit": ["Daily limit", "Review usage and Cloudflare plan limits."],
   "/dashboard/delete-bills": ["Delete bills", "Review and manage your billing records."],
   "/dashboard/profile": ["Profile", "View your account and shop branding."],
 };
@@ -27,8 +28,6 @@ const DashboardLayout = () => {
   const [logoutError, setLogoutError] = useState("");
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const user = useSelector((state) => state.auth.user);
-  const billsLoading = useSelector((state) => state.bills.loading);
-  const billsError = useSelector((state) => state.bills.error);
   const isEditingBill = /^\/dashboard\/bills\/[^/]+\/edit$/.test(pathname);
   const isViewingBill = /^\/dashboard\/bills\/[^/]+$/.test(pathname);
   const [title, description] = pageDetails[pathname] || (
@@ -38,10 +37,6 @@ const DashboardLayout = () => {
         ? ["Bill details", "Review and download the saved invoice."]
         : pageDetails["/dashboard"]
   );
-
-  useEffect(() => {
-    if (apiConfigured) dispatch(fetchBills({ page: 1, limit: 50 }));
-  }, [dispatch, pathname]);
 
   const handleLogout = async () => {
     setLogoutError("");
@@ -67,14 +62,9 @@ const DashboardLayout = () => {
         <Header title={title} description={description} user={user} onMenuClick={() => setMenuOpen(true)} />
         <main className={styles.content}>
           {logoutError && <div className={styles.requestError} role="alert">{logoutError}</div>}
-          {apiConfigured && billsLoading && <p role="status">Loading bills...</p>}
-          {apiConfigured && billsError && (
-            <div className={styles.requestError} role="alert">
-              <span>{billsError}</span>
-              <button type="button" onClick={() => dispatch(fetchBills())}>Retry</button>
-            </div>
-          )}
-          <Outlet />
+          <div className={styles.pageTransition} key={pathname}>
+            <Outlet />
+          </div>
         </main>
       </div>
       {logoutConfirmOpen && (

@@ -1,0 +1,131 @@
+.dropdown,
+.control {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  outline: none;
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  font: inherit;
+  font-size: var(--font-sm);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.dropdown:focus,
+.control:focus {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgba(var(--color-brand-rgb), 0.12);
+}
+
+.searchable {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.controlWrap {
+  position: relative;
+}
+
+.controlWithIndicator {
+  padding-right: 40px;
+}
+
+.indicator {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  color: var(--color-muted);
+  pointer-events: none;
+  transform: translateY(-50%) rotate(90deg);
+  transition: transform var(--motion-fast) ease;
+}
+
+.indicatorOpen {
+  transform: translateY(-50%) rotate(-90deg);
+}
+
+.label {
+  color: var(--color-ink);
+  font-size: var(--font-sm);
+  font-weight: 650;
+}
+
+.control::placeholder {
+  color: var(--color-faint);
+}
+
+.options {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  max-height: 240px;
+  overflow: auto;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  list-style: none;
+  animation: options-enter var(--motion-fast) var(--motion-ease) both;
+}
+
+.options button {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  background: transparent;
+  text-align: left;
+}
+
+.options button:hover,
+.options button[aria-selected="true"] {
+  color: var(--color-brand-dark);
+  background: var(--color-brand-soft);
+}
+
+.noOptions {
+  padding: var(--space-3);
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+}
+
+.loadMore {
+  position: sticky;
+  bottom: 0;
+  padding-top: var(--space-1);
+  background: var(--color-surface);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--font-xs);
+}
+
+@keyframes options-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .dropdown,
+  .control {
+    min-height: 42px;
+    font-size: var(--font-sm);
+  }
+}

@@ -6,12 +6,14 @@ import {
   getDashboardSummary,
   getInvoices,
   updateInvoiceRequest,
+  reconcileSummaryRequest,
 } from "../controllers/invoices.js";
 
 export const handleInvoiceRoute = async (request, env, url) => {
   const { pathname } = url;
   const method = request.method.toUpperCase();
   if (pathname === "/dashboard/summary" && method === "GET") return getDashboardSummary(env);
+  if (pathname === "/dashboard/reconcile" && method === "POST") return reconcileSummaryRequest(env);
   if (pathname === "/bills" && method === "GET") return getInvoices(request, env, url);
   if (pathname === "/bills/export" && method === "GET") return getInvoices(request, env, url);
   if (pathname === "/bills" && method === "POST") return createInvoiceRequest(request, env);

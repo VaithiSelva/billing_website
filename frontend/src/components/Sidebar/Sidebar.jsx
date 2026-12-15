@@ -7,9 +7,9 @@ const navigation = [
   { label: "Dashboard", to: "/dashboard", icon: "dashboard", end: true },
   { label: "Create bill", to: "/dashboard/create-bill", icon: "plus" },
   { label: "View all bills", to: "/dashboard/bills", icon: "receipt" },
-  { label: "Download all bills", to: "/dashboard/downloads", icon: "download" },
-  { label: "Delete all bills", to: "/dashboard/delete-bills", icon: "trash" },
-  { label: "Profile", to: "/dashboard/profile", icon: "users" },
+  { label: "Customers", to: "/dashboard/customers", icon: "users" },
+  { label: "Today sales", to: "/dashboard/reports/today", icon: "trend" },
+  { label: "Daily limit", to: "/dashboard/daily-limit", icon: "clock" },
 ];
 
 const Sidebar = ({ open, onNavigate, onLogout }) => (

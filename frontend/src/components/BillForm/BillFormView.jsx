@@ -4,6 +4,7 @@ import { formValueSelector, initialize, touch } from "redux-form";
 import BillFormFields from "../BillFormFields/BillFormFields";
 import Card from "../Card/Card";
 import Toast from "../Toast/Toast";
+import CustomerSelector from "../../pages/Invoice/components/CustomerSelector";
 import { formatCurrency } from "../../utils/format";
 import styles from "./style.module.css";
 
@@ -108,6 +109,7 @@ const BillFormView = ({
           onCustomerNext={validateCustomer}
           onProductNext={validateProducts}
           onFinal={submitFinal}
+          customerSelector={<CustomerSelector formName={formName} />}
         />
         <div className={styles.totals}>
           <span>Current bill amount</span><strong>{formatCurrency(currentBillAmount)}</strong>

@@ -1,0 +1,131 @@
+.page {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.intro h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-xl);
+}
+
+.intro p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+}
+
+.listCard {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.invoiceList {
+  min-width: 0;
+}
+
+.search,
+.dateFilter {
+  position: relative;
+}
+
+.search {
+  width: min(100%, 380px);
+}
+
+.dateFilter {
+  width: 220px;
+}
+
+.search > svg,
+.dateFilter > svg {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: var(--space-3);
+  color: var(--color-muted);
+  transform: translateY(-50%);
+}
+
+.search label,
+.dateFilter label {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip: rect(0, 0, 0, 0);
+}
+
+.search input,
+.dateFilter input {
+  min-height: 46px;
+  padding-left: var(--space-10);
+  font-size: var(--font-xs);
+}
+
+.customer strong,
+.customer span {
+  display: block;
+}
+
+.customer strong {
+  font-size: var(--font-sm);
+}
+
+.customer span {
+  margin-top: var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--font-xs);
+}
+
+.billId {
+  color: var(--color-brand);
+  font-size: var(--font-xs);
+}
+
+.invoiceList :global(thead th) {
+  padding: var(--space-3) var(--space-5);
+}
+
+.invoiceList :global(tbody tr) {
+  height: 72px;
+}
+
+.invoiceList :global(tbody td) {
+  padding: var(--space-4) var(--space-5);
+  vertical-align: middle;
+}
+
+.confirmText {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+  line-height: 1.65;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 640px) {
+  .invoiceList :global(tbody tr) {
+    height: auto;
+  }
+
+  .invoiceList :global(tbody td) {
+    padding: var(--space-3) 0;
+  }
+
+  .modalActions {
+    flex-direction: column-reverse;
+  }
+
+  .modalActions button {
+    width: 100%;
+  }
+}

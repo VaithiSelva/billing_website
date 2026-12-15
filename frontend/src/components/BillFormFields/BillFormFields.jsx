@@ -4,6 +4,7 @@ import Button from "../Button/Button";
 import Icon from "../Icon/Icon";
 import Text from "../Text/Text";
 import DatePicker from "./DatePicker";
+import ProductSelect from "../../pages/Invoice/components/ProductSelect";
 import styles from "./style.module.css";
 
 const AccordionSection = ({
@@ -45,7 +46,7 @@ const ProductRows = ({ fields, meta }) => (
         const amount = (Number(product.price) || 0) * (Number(product.weight) || 0);
         return (
           <div className={styles.productRow} key={name}>
-            <Field name={`${name}.productName`} component={FieldInput} placeholder="e.g. Tomato" label={`Product ${index + 1}`} required />
+            <Field name={`${name}.productName`} component={ProductSelect} label={`Product ${index + 1}`} required />
             <Field name={`${name}.price`} component={FieldInput} type="number" min="0" step="0.01" placeholder="0.00" label="Rate" required />
             <Field name={`${name}.weight`} component={FieldInput} type="number" min="0.01" step="0.01" placeholder="1" label="Weight / bag" required />
             <Field name={`${name}.bags`} component={FieldInput} type="number" min="1" step="1" placeholder="1" label="Bags" required />
@@ -115,6 +116,7 @@ const BillFormFields = ({
   onCustomerNext,
   onProductNext,
   onFinal,
+  customerSelector,
 }) => (
   <div className={styles.fields}>
     <AccordionSection
@@ -125,10 +127,11 @@ const BillFormFields = ({
       disabled={false}
       onOpen={onOpen}
     >
+      {customerSelector}
       <div className={styles.customerGrid}>
-        <Field name="customerName" component={FieldInput} label="Customer name" placeholder="Full name" required />
-        <Field name="customerAddress" component={FieldInput} label="Customer address" placeholder="Street, city, postal code" required />
-        <Field name="customerPhone" component={FieldInput} type="tel" label="Phone number" placeholder="Customer mobile number" required />
+        <Field name="customerName" component={FieldInput} label="Customer name" placeholder="Select a customer" required readOnly />
+        <Field name="customerAddress" component={FieldInput} label="Customer address" placeholder="Select a customer" required readOnly />
+        <Field name="customerPhone" component={FieldInput} type="tel" label="Phone number" placeholder="Select a customer" required readOnly />
         <Field name="date" component={DatePicker} label="Bill date" required />
       </div>
       <StepActions

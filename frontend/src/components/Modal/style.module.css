@@ -7,6 +7,7 @@
   padding: var(--space-5);
   background: rgba(15, 23, 42, 0.48);
   backdrop-filter: blur(3px);
+  animation: backdrop-enter var(--motion-fast) ease both;
 }
 
 .modal {
@@ -17,7 +18,11 @@
   border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: var(--shadow-modal);
-  animation: enter 160ms ease-out;
+  animation: enter var(--motion-base) var(--motion-ease) both;
+}
+
+.closing {
+  animation: exit 150ms ease-in both;
 }
 
 .small {
@@ -65,4 +70,13 @@
 @keyframes enter {
   from { opacity: 0; transform: translateY(8px) scale(0.99); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes exit {
+  to { opacity: 0; transform: translateY(6px) scale(0.99); }
+}
+
+@keyframes backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

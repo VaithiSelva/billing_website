@@ -1,0 +1,83 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: var(--space-4);
+}
+
+.card {
+  display: grid;
+  min-width: 0;
+  min-height: 146px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: var(--space-3);
+  animation: rise-in var(--motion-slow) var(--motion-ease) both;
+}
+
+.icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: var(--radius-md);
+  color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
+.sales {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+.bills {
+  color: #167e9e;
+  background: #e7f7fb;
+}
+
+.average {
+  color: #ba7d25;
+  background: var(--color-warning-soft);
+}
+
+.content {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
+}
+
+.content p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+}
+
+.content strong {
+  color: var(--color-ink);
+  font-size: clamp(var(--font-lg), 2vw, var(--font-xl));
+  overflow-wrap: anywhere;
+}
+
+.content span {
+  grid-column: 1 / -1;
+  color: var(--color-muted);
+  font-size: var(--font-xs);
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .card {
+    min-height: 124px;
+    padding: var(--space-4);
+  }
+}
+
+@media (max-width: 380px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

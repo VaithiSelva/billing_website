@@ -1,4 +1,5 @@
 .toast {
+  animation: toast-enter var(--motion-base) var(--motion-ease) both;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -44,4 +45,26 @@
   border-color: #f0c4c9;
   color: #a42b39;
   background: #fff1f2;
+}
+
+.leaving {
+  animation: toast-exit 150ms ease-in both;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  @keyframes toast-exit {
+    to {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

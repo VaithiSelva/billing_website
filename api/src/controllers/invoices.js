@@ -6,6 +6,7 @@ import {
   removeAllInvoices,
   removeInvoice,
   updateInvoice,
+  reconcileSummaries,
 } from "../db/invoices.js";
 
 const jsonError = (message, status = 400) => Response.json({ message }, { status });
@@ -102,9 +103,15 @@ const parseBill = (source) => {
 
 const readQuery = (url) => {
   const page = Number(url.searchParams.get("page") || 1);
-  const limit = Number(url.searchParams.get("limit") || 50);
+  const limit = Number(url.searchParams.get("limit") || 15);
   const date = url.searchParams.get("date") || "";
   const search = truncateUtf8((url.searchParams.get("search") || "").trim(), 48);
+  const searchType = url.searchParams.get("searchType") || "customer";
+  const cursor = url.searchParams.get("cursor") || "";
+  const customerId = url.searchParams.get("customerId") || "";
+  if (!["customer", "invoice", "date"].includes(searchType)) {
+    throw new ValidationError("Select a valid search type.");
+  }
   if (!Number.isSafeInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 100) {
     throw new ValidationError("Page must be positive and limit must be between 1 and 100.");
   }
@@ -112,7 +119,7 @@ const readQuery = (url) => {
     || new Date(`${date}T00:00:00.000Z`).toISOString().slice(0, 10) !== date)) {
     throw new ValidationError("Enter a valid invoice date filter.");
   }
-  return { page, limit, date, search };
+  return { page, limit, date, search, searchType, cursor, customerId };
 };
 
 const bodyJson = async (request) => {
@@ -175,3 +182,7 @@ export const deleteAllInvoicesRequest = async (env) => {
   await removeAllInvoices(env.DB);
   return Response.json({ success: true });
 };
+
+export const reconcileSummaryRequest = async (env) => (
+  Response.json({ reconciled: await reconcileSummaries(env.DB) })
+);

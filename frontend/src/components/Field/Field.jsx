@@ -14,6 +14,8 @@ const Field = ({
   max,
   step,
   autoComplete,
+  readOnly = false,
+  disabled = false,
 }) => {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const showError = meta.touched && meta.error;
@@ -41,6 +43,8 @@ const Field = ({
           max={max}
           step={step}
           autoComplete={autoComplete}
+          readOnly={readOnly}
+          disabled={disabled}
         />
         {type === "password" && (
           <button

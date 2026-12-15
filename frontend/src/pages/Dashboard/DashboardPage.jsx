@@ -1,19 +1,22 @@
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Button from "../../components/Button/Button";
-import Card from "../../components/Card/Card";
+import ListActions from "../../components/Common/List/ListActions";
+import ListView from "../../components/Common/List/ListView";
+import DashboardMetrics from "../../components/DashboardMetrics/DashboardMetrics";
 import Heading from "../../components/Heading/Heading";
 import Icon from "../../components/Icon/Icon";
-import Table from "../../components/Table/Table";
 import Text from "../../components/Text/Text";
 import { fetchDashboardSummaryRequest } from "../../services/api";
 import { formatCurrency, formatDate } from "../../utils/format";
+import { downloadInvoicePdf } from "../../utils/invoicePdf";
+import { getInvoiceTotals } from "../../utils/invoiceData";
 import styles from "./style.module.css";
 
+const formatInvoiceCount = (value) => Math.round(value).toLocaleString("en-IN");
+
 const DashboardPage = () => {
-  const bills = useSelector((state) => state.bills.bills);
-  const pagination = useSelector((state) => state.bills.pagination);
+  const navigate = useNavigate();
   const [summary, setSummary] = useState(null);
   const [summaryError, setSummaryError] = useState("");
 
@@ -31,18 +34,38 @@ const DashboardPage = () => {
     };
   }, []);
 
-  const sales = summary?.sales ?? bills.reduce((total, bill) => total + Number(bill.total || 0), 0);
-  const invoiceCount = summary?.totalInvoices ?? pagination.total;
-  const average = summary?.average ?? (bills.length ? sales / bills.length : 0);
-  const recentBills = summary?.recentBills
-    || [...bills].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  const sales = summary?.sales ?? 0;
+  const invoiceCount = summary?.totalInvoices ?? 0;
+  const average = summary?.average ?? 0;
+  const recentBills = (summary?.recentBills || []).slice(0, 5);
 
   const columns = [
-    { key: "id", label: "Bill number", render: (bill) => <strong className={styles.billId}>{bill.id}</strong> },
+    { key: "id", label: "Invoice", render: (bill) => <strong className={styles.billId}>{bill.id}</strong> },
     { key: "customerName", label: "Customer", render: (bill) => <span className={styles.customer}>{bill.customerName}</span> },
     { key: "date", label: "Date", render: (bill) => formatDate(bill.date) },
-    { key: "total", label: "Amount", render: (bill) => <strong>{formatCurrency(bill.total)}</strong> },
-    { key: "status", label: "Status", render: () => <span className={styles.paid}><span />Paid</span> },
+    { key: "total", label: "Amount", render: (bill) => <strong>{formatCurrency(getInvoiceTotals(bill).payable)}</strong> },
+    {
+      key: "actions",
+      label: "Action",
+      render: (bill) => (
+        <ListActions actions={[
+          {
+            icon: "view",
+            label: `View ${bill.id}`,
+            tooltip: "View",
+            onClick: () => navigate(`/dashboard/bills/${encodeURIComponent(bill.id)}`),
+          },
+          {
+            icon: "download",
+            label: `Download ${bill.id}`,
+            tooltip: "Download",
+            onClick: () => downloadInvoicePdf(bill).catch((error) => {
+              setSummaryError(error instanceof Error ? error.message : String(error));
+            }),
+          },
+        ]} />
+      ),
+    },
   ];
 
   return (
@@ -59,35 +82,40 @@ const DashboardPage = () => {
         <span className={styles.bannerMark} aria-hidden="true"><Icon name="receipt" size={90} strokeWidth={1} /></span>
       </section>
 
-      <section className={styles.stats} aria-label="Billing summary">
-        <Card className={styles.statCard}>
-          <div className={`${styles.statIcon} ${styles.salesIcon}`}><Icon name="dollar" size={21} /></div>
-          <div className={styles.statLabel}>Total sales</div>
-          <div className={styles.statValue}>{formatCurrency(sales)}</div>
-          <div className={styles.statNote}><Icon name="trend" size={15} /> Across all recorded bills</div>
-        </Card>
-        <Card className={styles.statCard}>
-          <div className={`${styles.statIcon} ${styles.billsIcon}`}><Icon name="receipt" size={21} /></div>
-          <div className={styles.statLabel}>Total bills</div>
-          <div className={styles.statValue}>{invoiceCount}</div>
-          <div className={styles.statNote}><Icon name="clock" size={15} /> In your billing workspace</div>
-        </Card>
-        <Card className={`${styles.statCard} ${styles.averageCard}`}>
-          <div className={`${styles.statIcon} ${styles.averageIcon}`}><Icon name="sparkle" size={21} /></div>
-          <div className={styles.statLabel}>Average bill</div>
-          <div className={styles.statValue}>{formatCurrency(average)}</div>
-          <div className={styles.statNote}>Per customer invoice</div>
-        </Card>
-      </section>
+      <DashboardMetrics
+        label="Billing summary"
+        className={styles.stats}
+        metrics={[
+          { key: "sales", label: "Total sales", value: sales, format: formatCurrency, detail: "Across all recorded bills", icon: "dollar", tone: "sales" },
+          { key: "invoices", label: "Total invoices", value: invoiceCount, format: formatInvoiceCount, detail: "In your billing workspace", icon: "receipt", tone: "bills" },
+          { key: "average", label: "Average invoice", value: average, format: formatCurrency, detail: "Per customer invoice", icon: "sparkle", tone: "average", className: styles.averageCard },
+        ]}
+      />
       {summaryError && <Text role="alert">{summaryError}</Text>}
 
-      <Card className={styles.recentCard}>
-        <div className={styles.sectionHeader}>
-          <div><Heading>Recent bills</Heading><Text>Your latest customer invoices at a glance.</Text></div>
-          <Link className={styles.viewAll} to="/dashboard/bills">View all bills <Icon name="chevron" size={16} /></Link>
-        </div>
-        <Table columns={columns} rows={recentBills} emptyMessage="Create your first bill to see it here." />
-      </Card>
+      {summary?.products && (
+        <DashboardMetrics
+          label="Product sales"
+          className={styles.stats}
+          metrics={summary.products.map((product) => ({
+            key: `product-${product.id}`,
+            label: `Product ${product.id}`,
+            value: product.amount,
+            format: formatCurrency,
+            detail: `${product.weight} KG sold`,
+          }))}
+        />
+      )}
+
+      <ListView
+        title="Recent bills"
+        subtitle="Your latest customer invoices at a glance."
+        actions={<Link className={styles.viewAll} to="/dashboard/bills">View all bills <Icon name="chevron" size={16} /></Link>}
+        columns={columns}
+        listData={recentBills}
+        loading={!summary && !summaryError}
+        emptyMessage="Create your first bill to see it here."
+      />
     </div>
   );
 };

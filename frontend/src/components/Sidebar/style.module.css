@@ -8,7 +8,7 @@
   padding: var(--space-6) var(--space-4) var(--space-4);
   border-right: 1px solid var(--color-border);
   background: var(--color-surface);
-  transition: transform 180ms ease;
+  transition: transform var(--motion-base) var(--motion-ease), box-shadow var(--motion-base) ease;
 }
 
 .brand {
@@ -64,6 +64,7 @@
 }
 
 .link {
+  position: relative;
   display: flex;
   min-height: 46px;
   align-items: center;
@@ -73,12 +74,27 @@
   color: var(--color-muted);
   font-size: var(--font-sm);
   font-weight: 560;
-  transition: color 140ms ease, background 140ms ease;
+  transition: color var(--motion-fast) ease, background var(--motion-fast) ease, transform var(--motion-fast) ease;
+}
+
+.link::before {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 0;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  content: "";
+  opacity: 0;
+  transform: scaleY(0.3);
+  transition: opacity var(--motion-fast) ease, transform var(--motion-fast) var(--motion-ease);
 }
 
 .link:hover {
   color: var(--color-ink);
   background: var(--color-canvas);
+  transform: translateX(2px);
 }
 
 .active,
@@ -86,6 +102,19 @@
   color: var(--color-brand);
   background: var(--color-brand-soft);
   font-weight: 680;
+}
+
+.active::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.link > svg {
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+
+.link:hover > svg {
+  transform: scale(1.08);
 }
 
 .linkArrow {

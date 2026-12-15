@@ -15,7 +15,7 @@ const Header = ({ title, description, user, onMenuClick }) => (
       </div>
     </div>
     <div className={styles.user}>
-      <span className={styles.avatar}>{user?.name?.slice(0, 1) || "A"}</span>
+      <span className={styles.avatar}>{"SKR"}</span>
       <span className={styles.userText}><strong>{user?.name || "Admin User"}</strong><small>Administrator</small></span>
     </div>
   </header>

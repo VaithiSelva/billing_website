@@ -13,6 +13,22 @@
   padding: var(--space-8);
 }
 
+.pageTransition {
+  animation: page-enter var(--motion-base) var(--motion-ease) both;
+}
+
+.pageTransition > * > :global(section:nth-of-type(1)) {
+  animation: rise-in var(--motion-slow) var(--motion-ease) both;
+}
+
+.pageTransition > * > :global(section:nth-of-type(2)) {
+  animation: rise-in var(--motion-slow) var(--motion-ease) 55ms both;
+}
+
+.pageTransition > * > :global(section:nth-of-type(3)) {
+  animation: rise-in var(--motion-slow) var(--motion-ease) 110ms both;
+}
+
 .requestError {
   display: flex;
   justify-content: space-between;
