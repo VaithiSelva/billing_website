@@ -36,8 +36,8 @@ const addCorsHeaders = (response, origin) => {
   const headers = new Headers(response.headers);
   headers.set("Access-Control-Allow-Origin", origin);
   headers.set("Access-Control-Allow-Credentials", "true");
-  headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-  headers.set("Access-Control-Allow-Headers", "Content-Type, Accept");
+  headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+  headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, Accept");
   headers.set("Vary", "Origin");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 };
@@ -45,13 +45,14 @@ const addCorsHeaders = (response, origin) => {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
-    const allowedOrigin = env.FRONTEND_ORIGIN;
-    if (origin && !isOriginAllowed(origin, env)) return json({ message: "Origin is not allowed." }, 403);
+    const originAllowed = origin && isOriginAllowed(origin, env);
+    const withCors = (response) => originAllowed ? addCorsHeaders(response, origin) : response;
+    if (origin && !originAllowed) return json({ message: "Origin is not allowed." }, 403);
     if (request.method === "OPTIONS") {
-      if (!origin || !allowedOrigin) return json({ message: "CORS is not configured." }, 403);
-      return addCorsHeaders(new Response(null, { status: 204 }), origin);
+      if (!originAllowed) return json({ message: "CORS is not configured." }, 403);
+      return withCors(new Response(null, { status: 204 }));
     }
-    if (!env.DB) return json({ message: "Database binding is not configured." }, 503);
+    if (!env.DB) return withCors(json({ message: "Database binding is not configured." }, 503));
     try {
       const url = new URL(request.url);
       let response = await handleAuthRoute(request, env, url.pathname, request.method.toUpperCase());
@@ -83,11 +84,11 @@ export default {
       } catch (usageError) {
         console.error("Usage tracking failed.", usageError);
       }
-      return origin && allowedOrigin ? addCorsHeaders(response, origin) : response;
+      return withCors(response);
     } catch (error) {
       console.error("API request failed.", error);
       const response = json({ message: "An internal server error occurred." }, 500);
-      return origin && allowedOrigin ? addCorsHeaders(response, origin) : response;
+      return withCors(response);
     }
   },
 };
