@@ -1,6 +1,22 @@
 const proxyRequest = async (request, env) => {
-  if (!env.BILLING_API_ORIGIN) {
+  if (!env.BILLING_API && !env.BILLING_API_ORIGIN) {
     return Response.json({ message: "Billing API origin is not configured." }, { status: 503 });
+  }
+
+  const incoming = new URL(request.url);
+  incoming.pathname = incoming.pathname.replace(/^\/api(?=\/|$)/, "") || "/";
+  const headers = new Headers(request.headers);
+  headers.delete("Host");
+  const init = {
+    method: request.method,
+    headers,
+    redirect: "manual",
+  };
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    init.body = request.body;
+  }
+  if (env.BILLING_API) {
+    return env.BILLING_API.fetch(new Request(incoming, init));
   }
 
   let upstream;
@@ -12,20 +28,8 @@ const proxyRequest = async (request, env) => {
   if (upstream.protocol !== "https:" && upstream.hostname !== "localhost" && upstream.hostname !== "127.0.0.1") {
     return Response.json({ message: "Billing API origin must use HTTPS." }, { status: 500 });
   }
-
-  const incoming = new URL(request.url);
-  upstream.pathname = incoming.pathname.replace(/^\/api(?=\/|$)/, "") || "/";
+  upstream.pathname = incoming.pathname;
   upstream.search = incoming.search;
-  const headers = new Headers(request.headers);
-  headers.delete("Host");
-  const init = {
-    method: request.method,
-    headers,
-    redirect: "manual",
-  };
-  if (request.method !== "GET" && request.method !== "HEAD") {
-    init.body = request.body;
-  }
   return fetch(new Request(upstream, init));
 };
 

@@ -8,9 +8,15 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": true
   },
   "vars": {
     "BILLING_API_ORIGIN": "https://billing-api.vaithiselva123.workers.dev"
-  }
+  },
+  "services": [
+    {
+      "binding": "BILLING_API",
+      "service": "billing-api"
+    }
+  ]
 }
