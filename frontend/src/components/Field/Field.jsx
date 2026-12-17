@@ -16,9 +16,10 @@ const Field = ({
   autoComplete,
   readOnly = false,
   disabled = false,
+  hideError = false,
 }) => {
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const showError = meta.touched && meta.error;
+  const showError = !hideError && meta.touched && meta.error;
   const inputType = type === "password" && passwordVisible ? "text" : type;
 
   return (

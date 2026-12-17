@@ -22,6 +22,7 @@ const DatePicker = ({
   placeholder = "Select date",
   hideLabel = false,
   clearable = true,
+  disabled = false,
 }) => {
   const fieldInput = input || {
     name: "date",
@@ -72,12 +73,13 @@ const DatePicker = ({
         className={`${styles.trigger} ${showError ? styles.invalid : ""}`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
+        disabled={disabled}
+        onClick={() => !disabled && setOpen((current) => !current)}
       >
         <span>{displayValue}</span>
         <Icon name="calendar" size={18} />
       </button>
-      {open && (
+      {open && !disabled && (
         <div className={styles.calendar} role="dialog" aria-label="Choose date">
           <Calendar
             value={selected}

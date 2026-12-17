@@ -28,7 +28,7 @@ const CreateBillPage = () => {
     <div className={styles.createPage}>
       <div className={styles.pageHeading}>
         <div>
-          <Heading>Create bill</Heading>
+          <Heading>Invoice details</Heading>
           <Text>Enter customer, product, and payment details to save an invoice.</Text>
         </div>
       </div>

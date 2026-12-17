@@ -4,6 +4,22 @@
   gap: var(--space-5);
 }
 
+.addCustomerButton {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: var(--space-3) var(--space-4);
+  white-space: nowrap;
+  border-color: var(--color-brand) !important;
+  color: var(--color-brand-dark) !important;
+  background: var(--color-brand-soft) !important;
+  box-shadow: none !important;
+}
+
+.addCustomerButton:hover {
+  background: var(--color-success-soft) !important;
+}
+
 .customerPageHeader {
   display: flex;
   align-items: center;

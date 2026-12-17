@@ -166,6 +166,12 @@ export const updateCustomerRequest = (customerId, customer) =>
 export const deleteCustomerRequest = (customerId) =>
   apiRequest(`/customers/${encodeURIComponent(customerId)}`, { method: "DELETE" });
 
-export const fetchTodaySalesRequest = () => apiRequest("/reports/today");
+export const fetchTodaySalesRequest = (filters = {}) => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== "" && value != null) params.set(key, String(value));
+  }
+  return apiRequest(`/reports/today${params.size ? `?${params}` : ""}`);
+};
 
 export const fetchDailyLimitRequest = () => apiRequest("/daily-limit");

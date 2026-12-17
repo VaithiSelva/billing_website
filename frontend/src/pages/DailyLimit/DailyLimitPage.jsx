@@ -97,7 +97,7 @@ const DailyLimitPage = () => {
       <header className={styles.heading}>
         <div>
           <span className={styles.eyebrow}>USAGE &amp; CAPACITY</span>
-          <Heading>Daily limit monitor</Heading>
+          <Heading>Usage at a glance</Heading>
           <Text>Live Cloudflare usage and application activity for today (UTC).</Text>
         </div>
         <Button variant="secondary" onClick={() => {

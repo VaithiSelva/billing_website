@@ -110,7 +110,7 @@ const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
       {error && <Text role="alert">{error}</Text>}
       <ListView
         title="Invoice history"
-        subtitle={`${history.bills.length} of ${history.pagination.total || 0} invoices`}
+        subtitle={`${(history.pagination.total || 0).toLocaleString("en-IN")} invoice${history.pagination.total === 1 ? "" : "s"} for this customer`}
         columns={columns}
         listData={history.bills}
         loading={loading}
@@ -175,9 +175,10 @@ const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
             )}
           </SearchForm>
         )}
-        loadMore={!loading && history.nextCursor && {
-          onClick: loadMore,
+        loadMore={!loading && {
+          onClick: history.nextCursor ? loadMore : undefined,
           loading: loadingMore,
+          summary: `${history.bills.length.toLocaleString("en-IN")} of ${(history.pagination.total || 0).toLocaleString("en-IN")} invoices`,
           label: "Load more invoices",
           loadingLabel: "Loading more invoices…",
         }}

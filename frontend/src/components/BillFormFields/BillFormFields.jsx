@@ -25,13 +25,21 @@ const AccordionSection = ({
       onClick={() => onOpen(step)}
     >
       <span>
-        <small>STEP {String(step + 1).padStart(2, "0")}</small>
+        <span className={styles.stepBadge}>
+          <Icon name={["users", "receipt", "dollar"][step]} size={18} />
+          <small>STEP {String(step + 1).padStart(2, "0")}</small>
+        </span>
         <strong>{title}</strong>
         <em>{description}</em>
       </span>
       {disabled ? <Icon name="lock" size={18} /> : <Icon name="chevron" size={18} />}
     </button>
-    {active && <div className={styles.sectionContent}>{children}</div>}
+    <div
+      className={`${styles.sectionPanel} ${active ? styles.sectionPanelOpen : ""}`}
+      aria-hidden={!active}
+    >
+      <div className={styles.sectionContent}>{children}</div>
+    </div>
   </section>
 );
 
@@ -79,9 +87,11 @@ const StepActions = ({ step, loading, onCancel, onBack, onCustomerNext, onProduc
   <div className={styles.sectionActions}>
     {step === 0 ? (
       <>
-        <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
+        <Button type="button" variant="secondary" onClick={onCancel}>
+          <Icon name="close" size={16} /> Cancel
+        </Button>
         <Button type="button" loading={loading} onClick={onCustomerNext}>
-          Save &amp; Next <Icon name="chevron" size={16} />
+          Next <Icon name="chevron" size={16} />
         </Button>
       </>
     ) : step === 1 ? (
@@ -90,7 +100,7 @@ const StepActions = ({ step, loading, onCancel, onBack, onCustomerNext, onProduc
           <Icon name="chevron" size={16} /> Back
         </Button>
         <Button type="button" loading={loading} onClick={onProductNext}>
-          Save &amp; Next <Icon name="chevron" size={16} />
+          Next <Icon name="chevron" size={16} />
         </Button>
       </>
     ) : (
@@ -108,7 +118,6 @@ const StepActions = ({ step, loading, onCancel, onBack, onCustomerNext, onProduc
 
 const BillFormFields = ({
   activeStep,
-  completedSteps,
   loading,
   onOpen,
   onCancel,
@@ -129,10 +138,10 @@ const BillFormFields = ({
     >
       {customerSelector}
       <div className={styles.customerGrid}>
-        <Field name="customerName" component={FieldInput} label="Customer name" placeholder="Select a customer" required readOnly />
-        <Field name="customerAddress" component={FieldInput} label="Customer address" placeholder="Select a customer" required readOnly />
-        <Field name="customerPhone" component={FieldInput} type="tel" label="Phone number" placeholder="Select a customer" required readOnly />
-        <Field name="date" component={DatePicker} label="Bill date" required />
+        <Field name="customerName" component={FieldInput} label="Customer name" placeholder="Select a customer" readOnly disabled hideError />
+        <Field name="customerAddress" component={FieldInput} label="Customer address" placeholder="Select a customer" readOnly disabled hideError />
+        <Field name="customerPhone" component={FieldInput} type="tel" label="Phone number" placeholder="Select a customer" readOnly disabled hideError />
+        <Field name="date" component={DatePicker} label="Bill date" disabled />
       </div>
       <StepActions
         step={0}
@@ -147,7 +156,7 @@ const BillFormFields = ({
       title="Product Details"
       description="Rate, weight per bag and bag quantity"
       active={activeStep === 1}
-      disabled={!completedSteps.customer}
+      disabled={false}
       onOpen={onOpen}
     >
       <FieldArray name="products" component={ProductRows} />
@@ -164,7 +173,7 @@ const BillFormFields = ({
       title="Other Details"
       description="Previous pending amount and transport charge"
       active={activeStep === 2}
-      disabled={!completedSteps.customer || !completedSteps.products}
+      disabled={false}
       onOpen={onOpen}
     >
       <div className={styles.otherGrid}>

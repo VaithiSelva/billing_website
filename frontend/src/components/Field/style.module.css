@@ -52,6 +52,13 @@
   box-shadow: 0 0 0 3px rgba(var(--color-brand-rgb), 0.12);
 }
 
+.input:disabled,
+.input:disabled:focus {
+  border-color: var(--color-border-strong);
+  box-shadow: none;
+  cursor: default;
+}
+
 .invalid,
 .invalid:focus {
   border-color: var(--color-danger);

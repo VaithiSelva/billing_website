@@ -15,6 +15,16 @@ const proxyRequest = async (request, env) => {
   if (request.method !== "GET" && request.method !== "HEAD") {
     init.body = request.body;
   }
+
+  const isLoopback = ["localhost", "127.0.0.1", "[::1]"].includes(incoming.hostname);
+  const isPrivateIpv4 = /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/.test(incoming.hostname);
+  if (isLoopback || isPrivateIpv4) {
+    const localApi = new URL("http://127.0.0.1:8787");
+    localApi.pathname = incoming.pathname;
+    localApi.search = incoming.search;
+    return fetch(new Request(localApi, init));
+  }
+
   if (env.BILLING_API) {
     return env.BILLING_API.fetch(new Request(incoming, init));
   }

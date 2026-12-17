@@ -85,7 +85,7 @@ const ViewAllBillsPage = () => {
     <div className={styles.page}>
       <div className={styles.invoiceList}>
         <ListView
-          title="All invoices"
+          title="Invoice records"
           description={`${pagination.total} invoice${pagination.total === 1 ? "" : "s"} in your workspace`}
           columns={columns}
           data={bills}
@@ -129,9 +129,12 @@ const ViewAllBillsPage = () => {
               )}
             </SearchForm>
           )}
-          loadMore={nextCursor && !listLoading && {
-            onClick: () => dispatch(loadMoreBills({ limit: 15, cursor: nextCursor, ...applied })),
+          loadMore={!listLoading && {
+            onClick: nextCursor
+              ? () => dispatch(loadMoreBills({ limit: 15, cursor: nextCursor, ...applied }))
+              : undefined,
             loading: loadingMore,
+            summary: `${bills.length.toLocaleString("en-IN")} of ${(pagination.total || 0).toLocaleString("en-IN")} invoices`,
             label: "Load more invoices",
             loadingLabel: "Loading more invoices…",
           }}

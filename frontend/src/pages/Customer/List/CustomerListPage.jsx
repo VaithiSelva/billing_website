@@ -23,6 +23,7 @@ const CustomerListPage = () => {
   const navigate = useNavigate();
   const {
     customers,
+    pagination,
     loading,
     loadingMore,
     hasMore,
@@ -52,11 +53,16 @@ const CustomerListPage = () => {
     <div className={styles.page}>
       {error && <Text role="alert">{error}</Text>}
       <ListView
-        title="Customers"
-        description="Search and manage customer records."
+        title="Customer directory"
+        description={`${(pagination.total || 0).toLocaleString("en-IN")} customer${pagination.total === 1 ? "" : "s"} in your workspace`}
         actions={(
-          <Button onClick={() => setModalOpen(true)}>
-            <Icon name="plus" size={17} /> Add new customer
+          <Button
+            className={styles.addCustomerButton}
+            aria-label="Add new customer"
+            title="Add new customer"
+            onClick={() => setModalOpen(true)}
+          >
+            <Icon name="plus" size={19} /> Add new customer
           </Button>
         )}
         columns={columns}
@@ -85,9 +91,10 @@ const CustomerListPage = () => {
             />
           </SearchForm>
         )}
-        loadMore={!loading && hasMore && {
-          onClick: loadMore,
+        loadMore={!loading && {
+          onClick: hasMore ? loadMore : undefined,
           loading: loadingMore,
+          summary: `${customers.length.toLocaleString("en-IN")} of ${(pagination.total || 0).toLocaleString("en-IN")} customers`,
           label: "Load more customers",
           loadingLabel: "Loading more customers…",
         }}
@@ -95,11 +102,11 @@ const CustomerListPage = () => {
       <CustomerModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        onSaved={(customer) => {
+        onSaved={() => {
           setModalOpen(false);
           setRefreshKey((value) => value + 1);
-          setSearchInput(customer?.name || "");
-          setSearch(customer?.name || "");
+          setSearchInput("");
+          setSearch("");
         }}
       />
       {deleteTarget && (

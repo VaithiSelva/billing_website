@@ -33,10 +33,6 @@ const BillFormView = ({
   }));
   const products = useSelector((state) => selectForm(state, "products") || []);
   const [activeStep, setActiveStep] = useState(0);
-  const [completedSteps, setCompletedSteps] = useState({
-    customer: isEditing,
-    products: isEditing,
-  });
   const subtotal = products.reduce(
     (sum, product) => sum + (Number(product?.price) || 0)
       * (Number(product?.weight) || 0),
@@ -49,16 +45,13 @@ const BillFormView = ({
   const transportCharge = Number(values.transportCharge) || 0;
 
   const onOpen = (step) => {
-    if (step === 0) setActiveStep(0);
-    if (step === 1 && completedSteps.customer) setActiveStep(1);
-    if (step === 2 && completedSteps.customer && completedSteps.products) setActiveStep(2);
+    setActiveStep(step);
   };
 
   const validateCustomer = () => {
-    dispatch(touch(formName, "customerName", "customerAddress", "customerPhone", "date"));
+    dispatch(touch(formName, "date"));
     if (!values.customerName.trim() || !values.customerAddress.trim()
       || !values.customerPhone.trim() || !values.date) return false;
-    setCompletedSteps((current) => ({ ...current, customer: true }));
     setActiveStep(1);
     return true;
   };
@@ -80,7 +73,6 @@ const BillFormView = ({
       `products[${index}].bags`,
     ]).flat())));
     if (invalidProducts) return false;
-    setCompletedSteps((current) => ({ ...current, products: true }));
     setActiveStep(2);
     return true;
   };
@@ -100,7 +92,6 @@ const BillFormView = ({
       {error && <Toast message={error} variant="error" />}
       <BillFormFields
         activeStep={activeStep}
-        completedSteps={completedSteps}
         loading={submitting}
         onCancel={onCancel}
         onOpen={onOpen}

@@ -22,6 +22,7 @@ const TodaySalesPage = () => {
   const [report, setReport] = useState(null);
   const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -35,7 +36,20 @@ const TodaySalesPage = () => {
     setError("");
     setDownloading(true);
     try {
-      await downloadTodaySalesPdf(report);
+      let exportReport = report;
+      if (report.pagination.pages > report.pagination.page) {
+        const invoices = [...report.invoices];
+        for (let page = report.pagination.page + 1; page <= report.pagination.pages; page += 1) {
+          const result = await fetchTodaySalesRequest({
+            page,
+            limit: report.pagination.limit,
+            date: report.date,
+          });
+          invoices.push(...result.invoices);
+        }
+        exportReport = { ...report, invoices };
+      }
+      await downloadTodaySalesPdf(exportReport);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : String(requestError));
     } finally {
@@ -50,6 +64,33 @@ const TodaySalesPage = () => {
       await downloadInvoicePdf(bill);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : String(requestError));
+    }
+  };
+
+  const loadMore = async () => {
+    if (!report?.pagination || loadingMore || report.pagination.page >= report.pagination.pages) return;
+    setLoadingMore(true);
+    setError("");
+    try {
+      const next = await fetchTodaySalesRequest({
+        page: report.pagination.page + 1,
+        limit: report.pagination.limit,
+        date: report.date,
+      });
+      setReport((current) => current && ({
+        ...current,
+        ...next,
+        invoices: [
+          ...current.invoices,
+          ...next.invoices.filter((invoice) => !current.invoices.some(
+            (loaded) => loaded.invoice_number === invoice.invoice_number,
+          )),
+        ],
+      }));
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : String(requestError));
+    } finally {
+      setLoadingMore(false);
     }
   };
 
@@ -84,7 +125,7 @@ const TodaySalesPage = () => {
     <div className={styles.page}>
       <section className={styles.reportHeader}>
         <ListHeader
-          title="Today sales report"
+          title="Sales breakdown"
           description={report?.date ? `Sales activity for ${formatDate(report.date)}` : "Loading today's sales activity"}
           actions={(
             <Button loading={downloading} disabled={!report} onClick={download}>
@@ -121,6 +162,13 @@ const TodaySalesPage = () => {
           rowKey="invoice_number"
           loading={!report}
           emptyMessage="No sales recorded today."
+          loadMore={report?.pagination && {
+            onClick: report.pagination.page < report.pagination.pages ? loadMore : undefined,
+            loading: loadingMore,
+            summary: `${report.invoices.length.toLocaleString("en-IN")} of ${report.pagination.total.toLocaleString("en-IN")} invoices`,
+            label: "Load more invoices",
+            loadingLabel: "Loading more invoices…",
+          }}
         />
       </div>
     </div>

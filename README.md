@@ -42,7 +42,21 @@ Use two terminals.
 ```powershell
 cd api
 npm ci
-npm run db:apply:local
+```
+
+For local development, `dev:local` applies migrations to the local D1 database and starts the API Worker on port `8787`. The local frontend proxy connects to this Worker.
+
+To run the API Worker against the production D1 database instead, use this command in the API terminal:
+
+```powershell
+npm run dev:live
+```
+
+`dev:live` uses the real production database. Writes from the local app will change live billing data.
+
+If you still need to create local admin credentials, run these before starting the API:
+
+```powershell
 npm run hash-password
 ```
 
@@ -56,7 +70,7 @@ ADMIN_PASSWORD_HASH="paste-the-hash-printed-above"
 Then start the Worker:
 
 ```powershell
-npm run dev
+npm run dev:local
 ```
 
 For local network access, add the frontend origin to `api/.dev.vars`, for example:
@@ -76,6 +90,8 @@ npm run dev
 ```
 
 In development, the frontend defaults to `/api`, and the Vite proxy sends `/api/*` to the local Worker. No frontend `.env` file is needed for local development. Open the Vite URL (normally `http://localhost:5173`). Sign in with the email and password configured in `api/.dev.vars`.
+
+For live-D1 testing, stop the local API Worker, run `npm run dev:live` from `api/`, and leave the frontend running with `npm run dev` from `frontend/`.
 
 ## Cloudflare deployment
 

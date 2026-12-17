@@ -1,0 +1,20 @@
+.field {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.label {
+  color: var(--color-ink);
+  font-size: var(--font-sm);
+  font-weight: 650;
+}
+
+.select[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--font-xs);
+}
