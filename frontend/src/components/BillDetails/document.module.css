@@ -9,6 +9,10 @@
   box-shadow: var(--shadow-card);
 }
 
+.tamil {
+  font-family: "Nirmala UI", Latha, "Noto Sans Tamil", sans-serif;
+}
+
 .header {
   display: flex;
   align-items: flex-start;

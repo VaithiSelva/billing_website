@@ -13,7 +13,6 @@ const InvoicePreview = ({ bill }) => {
           <h1 className={styles.shopName}>{invoiceShop.name}</h1>
           <strong>{invoiceShop.businessName}</strong>
           <span>{invoiceShop.tagline}</span>
-          <span>{invoiceShop.address}</span>
           <span><strong>Mobile:</strong> {invoiceShop.mobile}</span>
         </div>
       </header>

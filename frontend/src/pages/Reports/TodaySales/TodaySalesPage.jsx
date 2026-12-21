@@ -8,17 +8,19 @@ import CustomerName from "../../../components/Common/List/CustomerName";
 import InvoiceNumber from "../../../components/Common/List/InvoiceNumber";
 import ListActions from "../../../components/Common/List/ListActions";
 import ListView from "../../../components/Common/List/ListView";
+import { useInvoiceDownload } from "../../../components/InvoiceDownload/useInvoiceDownload";
 import Text from "../../../components/Text/Text";
 import { useNavigate } from "react-router-dom";
 import { fetchBillRequest, fetchTodaySalesRequest } from "../../../services/api";
 import { formatCurrency, formatDate } from "../../../utils/format";
-import { downloadInvoicePdf, downloadTodaySalesPdf } from "../../../utils/invoicePdf";
+import { downloadTodaySalesPdf } from "../../../utils/invoicePdf";
 import styles from "./TodaySales.module.css";
 
 const formatInvoiceCount = (value) => Math.round(value).toLocaleString("en-IN");
 
 const TodaySalesPage = () => {
   const navigate = useNavigate();
+  const requestInvoiceDownload = useInvoiceDownload();
   const [report, setReport] = useState(null);
   const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);
@@ -61,7 +63,7 @@ const TodaySalesPage = () => {
     setError("");
     try {
       const bill = await fetchBillRequest(invoiceNumber);
-      await downloadInvoicePdf(bill);
+      requestInvoiceDownload(bill);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : String(requestError));
     }

@@ -6,8 +6,8 @@ import Heading from "../../../components/Heading/Heading";
 import Icon from "../../../components/Icon/Icon";
 import Text from "../../../components/Text/Text";
 import Toast from "../../../components/Toast/Toast";
+import { useInvoiceDownload } from "../../../components/InvoiceDownload/useInvoiceDownload";
 import useInvoice from "../../../hooks/useInvoice";
-import { downloadInvoicePdf } from "../../../utils/invoicePdf";
 import styles from "./style.module.css";
 
 const ViewBillPage = () => {
@@ -15,31 +15,17 @@ const ViewBillPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { bill, loading, error } = useInvoice(billId);
+  const requestInvoiceDownload = useInvoiceDownload();
   const [toastMessage, setToastMessage] = useState(location.state?.toastMessage || "");
-  const [downloadError, setDownloadError] = useState("");
-  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     if (!location.state?.toastMessage) return;
     navigate(location.pathname, { replace: true, state: null });
   }, [location.key, location.pathname, location.state, navigate]);
 
-  const downloadPdf = async () => {
-    setDownloadError("");
-    setDownloading(true);
-    try {
-      await downloadInvoicePdf(bill);
-    } catch (requestError) {
-      setDownloadError(requestError instanceof Error ? requestError.message : String(requestError));
-    } finally {
-      setDownloading(false);
-    }
-  };
-
   return (
     <div className={styles.page}>
       <Toast message={toastMessage} onClose={() => setToastMessage("")} />
-      {downloadError && <Toast message={downloadError} variant="error" onClose={() => setDownloadError("")} />}
       <div className={styles.heading}>
         <div>
           <Heading>Bill details</Heading>
@@ -60,7 +46,7 @@ const ViewBillPage = () => {
         <>
           <BillDetails bill={bill} />
           <div className={styles.downloadActions}>
-            <Button size="large" loading={downloading} onClick={downloadPdf}>
+            <Button size="large" onClick={() => requestInvoiceDownload(bill)}>
               <Icon name="download" size={17} /> Download PDF
             </Button>
           </div>

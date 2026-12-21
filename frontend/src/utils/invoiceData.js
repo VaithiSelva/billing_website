@@ -2,7 +2,6 @@ export const invoiceShop = {
   name: "SK RAMACHANDRA",
   businessName: "SKR VEGETABLES",
   tagline: "ALL OVER INDIA",
-  address: "Avudaiyanoor, Tenkasi - 627 808",
   mobile: "81241 21218 / 80728 19516 / 87609 09395",
 };
 

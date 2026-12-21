@@ -94,12 +94,12 @@ const createDocumentPdfBlob = async (documentElement) => {
   }
 };
 
-export const createInvoicePdfBlob = async (bill) => (
-  createDocumentPdfBlob(createElement(BillDetails, { bill, pdfMode: true }))
+export const createInvoicePdfBlob = async (bill, language = "en") => (
+  createDocumentPdfBlob(createElement(BillDetails, { bill, language, pdfMode: true }))
 );
 
-export const downloadInvoicePdf = async (bill) => {
-  const blob = await createInvoicePdfBlob(bill);
+export const downloadInvoicePdf = async (bill, language = "en") => {
+  const blob = await createInvoicePdfBlob(bill, language);
   triggerDownload(blob, `${bill.id || "invoice"}.pdf`);
 };
 

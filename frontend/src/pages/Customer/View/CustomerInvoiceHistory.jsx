@@ -8,6 +8,7 @@ import CustomerName from "../../../components/Common/List/CustomerName";
 import InvoiceNumber from "../../../components/Common/List/InvoiceNumber";
 import ListView from "../../../components/Common/List/ListView";
 import Modal from "../../../components/Modal/Modal";
+import { useInvoiceDownload } from "../../../components/InvoiceDownload/useInvoiceDownload";
 import Dropdown from "../../../components/Common/Dropdown/Dropdown";
 import SearchForm from "../../../components/Common/List/SearchForm";
 import Text from "../../../components/Text/Text";
@@ -16,7 +17,6 @@ import { deleteBill } from "../../../redux/billSlice";
 import { fetchBillsRequest } from "../../../services/api";
 import { formatCurrency, formatDate } from "../../../utils/format";
 import { getInvoiceTotals } from "../../../utils/invoiceData";
-import { downloadInvoicePdf } from "../../../utils/invoicePdf";
 import styles from "../Customer.module.css";
 
 const EMPTY_HISTORY = { bills: [], pagination: { total: 0 }, nextCursor: null };
@@ -24,6 +24,7 @@ const EMPTY_HISTORY = { bills: [], pagination: { total: 0 }, nextCursor: null };
 const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const requestInvoiceDownload = useInvoiceDownload();
   const [history, setHistory] = useState(EMPTY_HISTORY);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -98,12 +99,12 @@ const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
         <ListActions actions={[
           { icon: "view", label: `View ${bill.id}`, tooltip: "View", onClick: () => navigate(`/dashboard/bills/${encodeURIComponent(bill.id)}`) },
           { icon: "edit", label: `Edit ${bill.id}`, tooltip: "Edit", onClick: () => navigate(`/dashboard/bills/${encodeURIComponent(bill.id)}/edit`) },
-          { icon: "download", label: `Download ${bill.id}`, tooltip: "Download", onClick: () => downloadInvoicePdf(bill).catch((downloadError) => setError(downloadError.message)) },
+          { icon: "download", label: `Download ${bill.id}`, tooltip: "Download", onClick: () => requestInvoiceDownload(bill) },
           { icon: "trash", label: `Delete ${bill.id}`, tooltip: "Delete", danger: true, onClick: () => setDeleteTarget(bill) },
         ]} />
       ),
     },
-  ], [customerName, navigate]);
+  ], [customerName, navigate, requestInvoiceDownload]);
 
   return (
     <>

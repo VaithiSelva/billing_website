@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import AnimatedValue from "../../components/AnimatedValue/AnimatedValue";
 import Button from "../../components/Button/Button";
 import ListActions from "../../components/Common/List/ListActions";
+import { useInvoiceDownload } from "../../components/InvoiceDownload/useInvoiceDownload";
 import CustomerName from "../../components/Common/List/CustomerName";
 import InvoiceNumber from "../../components/Common/List/InvoiceNumber";
 import ListView from "../../components/Common/List/ListView";
@@ -10,7 +11,6 @@ import Icon from "../../components/Icon/Icon";
 import { PRODUCTS } from "../../constants/products";
 import { fetchDashboardSummaryRequest } from "../../services/api";
 import { formatCurrency, formatDate } from "../../utils/format";
-import { downloadInvoicePdf } from "../../utils/invoicePdf";
 import { getInvoiceTotals } from "../../utils/invoiceData";
 import styles from "./style.module.css";
 
@@ -21,6 +21,7 @@ const formatWeight = (value) => `${(Number(value) || 0).toLocaleString("en-IN", 
 
 const DashboardPage = () => {
   const navigate = useNavigate();
+  const requestInvoiceDownload = useInvoiceDownload();
   const [summary, setSummary] = useState(null);
   const [summaryError, setSummaryError] = useState("");
 
@@ -79,9 +80,7 @@ const DashboardPage = () => {
             icon: "download",
             label: `Download ${bill.id}`,
             tooltip: "Download",
-            onClick: () => downloadInvoicePdf(bill).catch((error) => {
-              setSummaryError(error instanceof Error ? error.message : String(error));
-            }),
+            onClick: () => requestInvoiceDownload(bill),
           },
         ]} />
       ),

@@ -10,16 +10,17 @@ import InvoiceNumber from "../../../components/Common/List/InvoiceNumber";
 import ListActions from "../../../components/Common/List/ListActions";
 import SearchForm from "../../../components/Common/List/SearchForm";
 import ListView from "../../../components/Common/List/ListView";
+import { useInvoiceDownload } from "../../../components/InvoiceDownload/useInvoiceDownload";
 import { deleteBill, fetchBills, loadMoreBills } from "../../../redux/billSlice";
 import { formatCurrency, formatDate } from "../../../utils/format";
 import { getInvoiceTotals } from "../../../utils/invoiceData";
-import { downloadInvoicePdf } from "../../../utils/invoicePdf";
 import { ALL_BILL_SEARCH_OPTIONS } from "../../../constants/invoiceSearchOptions";
 import styles from "./style.module.css";
 
 const ViewAllBillsPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const requestInvoiceDownload = useInvoiceDownload();
   const bills = useSelector((state) => state.bills.bills);
   const pagination = useSelector((state) => state.bills.pagination);
   const nextCursor = useSelector((state) => state.bills.nextCursor);
@@ -74,7 +75,7 @@ const ViewAllBillsPage = () => {
         <ListActions actions={[
           { icon: "view", label: `View ${bill.id}`, tooltip: "View", onClick: () => navigate(`/dashboard/bills/${encodeURIComponent(bill.id)}`) },
           { icon: "edit", label: `Edit ${bill.id}`, tooltip: "Edit", onClick: () => navigate(`/dashboard/bills/${encodeURIComponent(bill.id)}/edit`) },
-          { icon: "download", label: `Download ${bill.id}`, tooltip: "Download", onClick: () => downloadInvoicePdf(bill).catch((downloadError) => setError(downloadError.message)) },
+          { icon: "download", label: `Download ${bill.id}`, tooltip: "Download", onClick: () => requestInvoiceDownload(bill) },
           { icon: "trash", label: `Delete ${bill.id}`, tooltip: "Delete", danger: true, onClick: () => setDeleteTarget(bill) },
         ]} />
       ),

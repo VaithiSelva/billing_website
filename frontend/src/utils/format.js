@@ -6,9 +6,9 @@ export const formatCurrency = (amount) =>
     maximumFractionDigits: 2,
   }).format(Number(amount) || 0)}`;
 
-export const formatDate = (date) => {
+export const formatDate = (date, locale = "en-US") => {
   if (!date) return "—";
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",

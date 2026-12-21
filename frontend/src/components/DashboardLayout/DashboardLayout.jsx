@@ -7,6 +7,7 @@ import Sidebar from "../Sidebar/Sidebar";
 import Header from "../Header/Header";
 import Modal from "../Modal/Modal";
 import Button from "../Button/Button";
+import { InvoiceDownloadProvider } from "../InvoiceDownload/InvoiceDownloadContext";
 import styles from "./style.module.css";
 
 const pageDetails = {
@@ -63,7 +64,9 @@ const DashboardLayout = () => {
         <main className={styles.content}>
           {logoutError && <div className={styles.requestError} role="alert">{logoutError}</div>}
           <div className={styles.pageTransition} key={pathname}>
-            <Outlet />
+            <InvoiceDownloadProvider>
+              <Outlet />
+            </InvoiceDownloadProvider>
           </div>
         </main>
       </div>
