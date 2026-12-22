@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { initialize } from "redux-form";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import Heading from "../../../components/Heading/Heading";
 import Text from "../../../components/Text/Text";
 import CreateBillForm from "../../../components/BillForm/CreateBillForm";
@@ -19,9 +20,8 @@ const CreateBillPage = () => {
 
   const onSubmit = (values) => submitBillForm(values, {}, async (bill) => {
     const savedBill = await dispatch(createBill(bill)).unwrap();
-    navigate(`/dashboard/bills/${encodeURIComponent(savedBill.id)}`, {
-      state: { toastMessage: "Bill saved successfully!" },
-    });
+    toast.success("Invoice created successfully.");
+    navigate(`/dashboard/bills/${encodeURIComponent(savedBill.id)}`);
   });
 
   return (

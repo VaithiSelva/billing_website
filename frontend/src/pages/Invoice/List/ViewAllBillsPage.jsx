@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import Button from "../../../components/Button/Button";
 import Modal from "../../../components/Modal/Modal";
 import Text from "../../../components/Text/Text";
@@ -32,7 +33,6 @@ const ViewAllBillsPage = () => {
   const [applied, setApplied] = useState({ search: "", searchType: "customer", date: "" });
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
-  const [error, setError] = useState("");
   const listLoading = billsLoading && !loadingMore;
 
   useEffect(() => {
@@ -52,12 +52,12 @@ const ViewAllBillsPage = () => {
 
   const confirmDelete = async () => {
     setDeleting(true);
-    setError("");
     try {
       await dispatch(deleteBill(deleteTarget.id)).unwrap();
+      toast.success("Invoice deleted successfully.");
       setDeleteTarget(null);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : String(requestError));
+      toast.error(requestError instanceof Error ? requestError.message : String(requestError));
     } finally {
       setDeleting(false);
     }
@@ -141,7 +141,6 @@ const ViewAllBillsPage = () => {
           }}
         />
       </div>
-      {error && <Text role="alert">{String(error)}</Text>}
       {billsError && <Text role="alert">{billsError}</Text>}
       {deleteTarget && (
         <Modal title="Delete this invoice?" onClose={() => setDeleteTarget(null)} size="small">

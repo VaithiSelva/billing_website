@@ -9,6 +9,8 @@ The existing React/Vite billing UI remains in `frontend/`. It saves invoices thr
 - Server-side pagination (50 invoices per page in the UI; API accepts up to 100).
 - Download individual PDFs, all invoices as a ZIP, invoices for a selected date, or the previous day's invoices.
 - Single-admin login with a PBKDF2-SHA-256 password hash held as a Worker secret. Sessions use random tokens, store only token hashes in D1, and are sent in Secure, HttpOnly cookies.
+- Protected dashboard sessions automatically log out after 30 minutes without user activity.
+- Invoice and customer create, update, and delete actions provide styled React Toastify feedback.
 - Protected API routes, exact-origin CORS checks, and server-side input validation.
 - A same-origin `/api/*` proxy in the frontend Worker. This keeps the browser session cookie on the website origin while the API runs on a separate Worker.
 

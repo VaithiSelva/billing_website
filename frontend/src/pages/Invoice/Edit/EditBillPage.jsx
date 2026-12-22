@@ -2,12 +2,12 @@ import { useEffect, useMemo } from "react";
 import { useDispatch } from "react-redux";
 import { initialize } from "redux-form";
 import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import EditBillForm from "../../../components/BillForm/EditBillForm";
 import Button from "../../../components/Button/Button";
 import Heading from "../../../components/Heading/Heading";
 import Icon from "../../../components/Icon/Icon";
 import Text from "../../../components/Text/Text";
-import Toast from "../../../components/Toast/Toast";
 import useInvoice from "../../../hooks/useInvoice";
 import { updateBill } from "../../../redux/billSlice";
 import { getBillFormValues, submitBillForm } from "../../../utils/billForm";
@@ -27,9 +27,14 @@ const EditBillPage = () => {
     }
   }, [bill, dispatch]);
 
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
+
   const onSubmit = (values) => submitBillForm(values, bill, async (updatedBill) => {
     await dispatch(updateBill({ ...updatedBill, id: bill.id })).unwrap();
-    navigate(viewPath, { state: { toastMessage: "Bill updated successfully!" } });
+    toast.success("Invoice updated successfully.");
+    navigate(viewPath);
   });
 
   return (
@@ -44,7 +49,6 @@ const EditBillPage = () => {
         </Button>
       </div>
       {loading && <Text role="status">Loading bill details...</Text>}
-      {error && <Toast message={error} variant="error" />}
       {bill && (
         <EditBillForm
           key={bill.id}

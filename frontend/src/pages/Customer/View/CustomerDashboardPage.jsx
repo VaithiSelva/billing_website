@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import AnimatedValue from "../../../components/AnimatedValue/AnimatedValue";
 import Button from "../../../components/Button/Button";
 import Card from "../../../components/Card/Card";
@@ -125,8 +126,9 @@ const CustomerDashboardPage = () => {
       setForm(customer);
       setData((current) => ({ ...current, customer }));
       setEditing(false);
+      toast.success("Customer details updated successfully.");
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : String(requestError));
+      toast.error(requestError instanceof Error ? requestError.message : String(requestError));
     } finally {
       setSaving(false);
     }

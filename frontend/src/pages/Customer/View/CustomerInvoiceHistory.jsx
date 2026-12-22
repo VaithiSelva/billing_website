@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import Button from "../../../components/Button/Button";
 import DatePicker from "../../../components/BillFormFields/DatePicker";
 import ListActions from "../../../components/Common/List/ListActions";
@@ -35,7 +36,6 @@ const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
   const [refreshKey, setRefreshKey] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -74,14 +74,14 @@ const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
     setDeleting(true);
     setLoading(true);
     setError("");
-    setDeleteError("");
     try {
       await dispatch(deleteBill(deleteTarget.id)).unwrap();
       setDeleteTarget(null);
+      toast.success("Invoice deleted successfully.");
       setRefreshKey((current) => current + 1);
       onDeleted();
     } catch (requestError) {
-      setDeleteError(requestError instanceof Error ? requestError.message : String(requestError));
+      toast.error(requestError instanceof Error ? requestError.message : String(requestError));
     } finally {
       setDeleting(false);
     }
@@ -187,7 +187,6 @@ const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
       {deleteTarget && (
         <Modal title="Delete this invoice?" onClose={() => setDeleteTarget(null)} size="small">
           <Text>This permanently removes invoice <strong>{deleteTarget.id}</strong>.</Text>
-          {deleteError && <Text role="alert">{deleteError}</Text>}
           <div className={styles.actions}>
             <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
             <Button variant="danger" loading={deleting} onClick={removeInvoice}>Delete invoice</Button>

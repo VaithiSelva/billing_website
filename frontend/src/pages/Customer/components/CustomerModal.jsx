@@ -1,21 +1,19 @@
 import { useState } from "react";
+import { toast } from "react-toastify";
 import Button from "../../../components/Button/Button";
 import Modal from "../../../components/Modal/Modal";
-import Text from "../../../components/Text/Text";
 import { createCustomerRequest } from "../../../services/api";
 import styles from "../Customer.module.css";
 
 const CustomerModal = ({ open, onClose, onSaved }) => {
   const [form, setForm] = useState({ name: "", phone: "", address: "" });
   const [fieldErrors, setFieldErrors] = useState({});
-  const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   if (!open) return null;
 
   const close = () => {
     setForm({ name: "", phone: "", address: "" });
     setFieldErrors({});
-    setError("");
     onClose();
   };
 
@@ -25,7 +23,6 @@ const CustomerModal = ({ open, onClose, onSaved }) => {
   };
   const submit = async (event) => {
     event.preventDefault();
-    setError("");
     const errors = {
       name: form.name.trim() ? "" : "Enter a customer name.",
       phone: form.phone.trim() ? "" : "Enter a mobile number.",
@@ -39,11 +36,12 @@ const CustomerModal = ({ open, onClose, onSaved }) => {
         phone: form.phone.trim(),
         address: form.address.trim(),
       });
+      toast.success("Customer created successfully.");
       onSaved(customer);
       setForm({ name: "", phone: "", address: "" });
       setFieldErrors({});
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : String(requestError));
+      toast.error(requestError instanceof Error ? requestError.message : String(requestError));
     } finally {
       setSaving(false);
     }
@@ -90,7 +88,6 @@ const CustomerModal = ({ open, onClose, onSaved }) => {
           />
           {fieldErrors.address && <span className={styles.fieldError} id="customer-address-error">{fieldErrors.address}</span>}
         </label>
-        {error && <Text role="alert">{error}</Text>}
         <div className={styles.actions}>
           <Button type="button" variant="secondary" onClick={close}>Cancel</Button>
           <Button type="submit" loading={saving}>Save customer</Button>

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
 import { logout } from "../../redux/authSlice";
 import { logoutRequest } from "../../services/api";
 import Sidebar from "../Sidebar/Sidebar";
@@ -9,6 +10,8 @@ import Modal from "../Modal/Modal";
 import Button from "../Button/Button";
 import { InvoiceDownloadProvider } from "../InvoiceDownload/InvoiceDownloadContext";
 import styles from "./style.module.css";
+
+const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
 
 const pageDetails = {
   "/dashboard": ["Overview", "A clear view of your billing activity."],
@@ -26,7 +29,6 @@ const DashboardLayout = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [logoutError, setLogoutError] = useState("");
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const user = useSelector((state) => state.auth.user);
   const isEditingBill = /^\/dashboard\/bills\/[^/]+\/edit$/.test(pathname);
@@ -39,15 +41,61 @@ const DashboardLayout = () => {
         : pageDetails["/dashboard"]
   );
 
+  useEffect(() => {
+    let timeoutId;
+    let signingOut = false;
+    const activityEvents = [
+      ["pointerdown", false],
+      ["pointermove", false],
+      ["keydown", false],
+      ["scroll", true],
+    ];
+
+    const signOutForInactivity = async () => {
+      if (signingOut) return;
+      signingOut = true;
+      try {
+        await logoutRequest();
+        toast.info("You were signed out after 30 minutes of inactivity.");
+      } catch (requestError) {
+        toast.error(
+          `You were signed out locally, but the server could not confirm logout: ${
+            requestError instanceof Error ? requestError.message : String(requestError)
+          }`,
+        );
+      } finally {
+        dispatch(logout());
+        navigate("/", { replace: true });
+      }
+    };
+
+    const resetTimeout = () => {
+      if (signingOut) return;
+      window.clearTimeout(timeoutId);
+      timeoutId = window.setTimeout(signOutForInactivity, INACTIVITY_TIMEOUT_MS);
+    };
+
+    activityEvents.forEach(([eventName, capture]) => {
+      window.addEventListener(eventName, resetTimeout, capture);
+    });
+    resetTimeout();
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      activityEvents.forEach(([eventName, capture]) => {
+        window.removeEventListener(eventName, resetTimeout, capture);
+      });
+    };
+  }, [dispatch, navigate]);
+
   const handleLogout = async () => {
-    setLogoutError("");
     setLogoutConfirmOpen(false);
     try {
       await logoutRequest();
       dispatch(logout());
       navigate("/", { replace: true });
     } catch (requestError) {
-      setLogoutError(requestError instanceof Error ? requestError.message : String(requestError));
+      toast.error(requestError instanceof Error ? requestError.message : String(requestError));
     }
   };
 
@@ -62,7 +110,6 @@ const DashboardLayout = () => {
       <div className={styles.main}>
         <Header title={title} description={description} user={user} onMenuClick={() => setMenuOpen(true)} />
         <main className={styles.content}>
-          {logoutError && <div className={styles.requestError} role="alert">{logoutError}</div>}
           <div className={styles.pageTransition} key={pathname}>
             <InvoiceDownloadProvider>
               <Outlet />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
 import Button from "../../../components/Button/Button";
 import Card from "../../../components/Card/Card";
 import Heading from "../../../components/Heading/Heading";
@@ -34,8 +35,9 @@ const DeleteAllBillsPage = () => {
       await dispatch(deleteAllBills()).unwrap();
       setTotalBills(0);
       setConfirming(false);
+      toast.success("All invoices deleted successfully.");
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : String(requestError));
+      toast.error(requestError instanceof Error ? requestError.message : String(requestError));
     } finally {
       setDeleting(false);
     }
@@ -75,7 +77,6 @@ const DeleteAllBillsPage = () => {
         <Modal title="Delete all bills?" onClose={() => setConfirming(false)} size="small">
           <div className={styles.confirm}>
             <Text>You’re about to permanently delete <strong>{totalBills} {totalBills === 1 ? "bill" : "bills"}</strong>. This cannot be undone.</Text>
-            {error && <Text role="alert">{error}</Text>}
             <div className={styles.actions}>
               <Button variant="secondary" onClick={() => setConfirming(false)}>Keep bills</Button>
               <Button variant="danger" loading={deleting} onClick={confirmDelete}>Yes, delete all</Button>

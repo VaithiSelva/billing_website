@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { formValueSelector, initialize, touch } from "redux-form";
+import { toast } from "react-toastify";
 import BillFormFields from "../BillFormFields/BillFormFields";
 import Card from "../Card/Card";
-import Toast from "../Toast/Toast";
 import CustomerSelector from "../../pages/Invoice/components/CustomerSelector";
 import { formatCurrency } from "../../utils/format";
 import styles from "./style.module.css";
@@ -22,6 +22,9 @@ const BillFormView = ({
   useEffect(() => {
     if (initialValues) dispatch(initialize(formName, initialValues, true));
   }, [dispatch, formName, initialValues]);
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
   const selectForm = formValueSelector(formName);
   const values = useSelector((state) => ({
     customerName: selectForm(state, "customerName") || "",
@@ -89,7 +92,6 @@ const BillFormView = ({
 
   const formContent = (
     <>
-      {error && <Toast message={error} variant="error" />}
       <BillFormFields
         activeStep={activeStep}
         loading={submitting}

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import Button from "../../../components/Button/Button";
 import Icon from "../../../components/Icon/Icon";
 import Text from "../../../components/Text/Text";
@@ -18,7 +19,6 @@ const CustomerListPage = () => {
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
-  const [deleteError, setDeleteError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
   const navigate = useNavigate();
   const {
@@ -112,17 +112,16 @@ const CustomerListPage = () => {
       {deleteTarget && (
         <Modal title="Delete customer?" onClose={() => setDeleteTarget(null)} size="small">
           <Text>Customers with saved invoices cannot be deleted.</Text>
-          {deleteError && <Text role="alert">{deleteError}</Text>}
           <div className={styles.actions}>
             <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
             <Button variant="danger" onClick={async () => {
-              setDeleteError("");
               try {
                 await deleteCustomerRequest(deleteTarget.id);
+                toast.success("Customer deleted successfully.");
                 setDeleteTarget(null);
                 setRefreshKey((value) => value + 1);
               } catch (requestError) {
-                setDeleteError(requestError instanceof Error ? requestError.message : String(requestError));
+                toast.error(requestError instanceof Error ? requestError.message : String(requestError));
               }
             }}>Delete</Button>
           </div>

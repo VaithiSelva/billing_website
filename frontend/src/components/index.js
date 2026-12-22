@@ -6,7 +6,6 @@ export { default as Icon } from "./Icon/Icon";
 export { default as Modal } from "./Modal/Modal";
 export { default as Table } from "./Table/Table";
 export { default as Text } from "./Text/Text";
-export { default as Toast } from "./Toast/Toast";
 export { default as Dropdown } from "./Common/Dropdown/Dropdown";
 export { default as SearchableDropdown } from "./Common/Dropdown/SearchableDropdown";
 export { default as ListView } from "./Common/List/ListView";

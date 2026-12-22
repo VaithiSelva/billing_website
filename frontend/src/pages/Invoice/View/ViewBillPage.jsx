@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import BillDetails from "../../../components/BillDetails/BillDetails";
 import Button from "../../../components/Button/Button";
 import Heading from "../../../components/Heading/Heading";
 import Icon from "../../../components/Icon/Icon";
 import Text from "../../../components/Text/Text";
-import Toast from "../../../components/Toast/Toast";
 import { useInvoiceDownload } from "../../../components/InvoiceDownload/useInvoiceDownload";
 import useInvoice from "../../../hooks/useInvoice";
 import styles from "./style.module.css";
@@ -13,19 +13,15 @@ import styles from "./style.module.css";
 const ViewBillPage = () => {
   const { billId } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
   const { bill, loading, error } = useInvoice(billId);
   const requestInvoiceDownload = useInvoiceDownload();
-  const [toastMessage, setToastMessage] = useState(location.state?.toastMessage || "");
 
   useEffect(() => {
-    if (!location.state?.toastMessage) return;
-    navigate(location.pathname, { replace: true, state: null });
-  }, [location.key, location.pathname, location.state, navigate]);
+    if (error) toast.error(error);
+  }, [error]);
 
   return (
     <div className={styles.page}>
-      <Toast message={toastMessage} onClose={() => setToastMessage("")} />
       <div className={styles.heading}>
         <div>
           <Heading>Bill details</Heading>
@@ -41,7 +37,6 @@ const ViewBillPage = () => {
         )}
       </div>
       {loading && <Text role="status">Loading bill details...</Text>}
-      {error && <Toast message={error} variant="error" />}
       {bill && (
         <>
           <BillDetails bill={bill} />
