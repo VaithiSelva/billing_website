@@ -74,13 +74,19 @@ const DeleteAllBillsPage = () => {
       {!loadingCount && !totalBills && <Text className={styles.empty}>There are no bills in this workspace.</Text>}
 
       {confirming && (
-        <Modal title="Delete all bills?" onClose={() => setConfirming(false)} size="small">
-          <div className={styles.confirm}>
-            <Text>You’re about to permanently delete <strong>{totalBills} {totalBills === 1 ? "bill" : "bills"}</strong>. This cannot be undone.</Text>
+        <Modal
+          title="Delete all bills?"
+          onClose={() => setConfirming(false)}
+          size="small"
+          footer={(
             <div className={styles.actions}>
               <Button variant="secondary" onClick={() => setConfirming(false)}>Keep bills</Button>
               <Button variant="danger" loading={deleting} onClick={confirmDelete}>Yes, delete all</Button>
             </div>
+          )}
+        >
+          <div className={styles.confirm}>
+            <Text>You’re about to permanently delete <strong>{totalBills} {totalBills === 1 ? "bill" : "bills"}</strong>. This cannot be undone.</Text>
           </div>
         </Modal>
       )}

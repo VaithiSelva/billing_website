@@ -1,8 +1,6 @@
 const validateBill = (values) => {
   const errors = {};
   if (!values.customerName?.trim()) errors.customerName = "Customer name is required.";
-  if (!values.customerAddress?.trim()) errors.customerAddress = "Customer address is required.";
-  if (!values.customerPhone?.trim()) errors.customerPhone = "Phone number is required.";
   if (!values.date) errors.date = "Bill date is required.";
   if (!values.products?.length) errors.products = { _error: "Add at least one product." };
   if (
@@ -21,10 +19,13 @@ const validateBill = (values) => {
   }
 
   values.products?.forEach((product, index) => {
-    if (!product?.productName?.trim()) {
+    const productId = Number(product?.productId);
+    const historicalProduct = product?.productId === "historical"
+      && Boolean(product?.productName?.trim());
+    if (!historicalProduct && (!Number.isSafeInteger(productId) || productId <= 0)) {
       errors.products = errors.products || [];
       errors.products[index] = errors.products[index] || {};
-      errors.products[index].productName = "Product name is required.";
+      errors.products[index].productId = "Select a valid product.";
     }
     if (!(Number(product?.quantity) > 0)) {
       if (product?.bags == null && product?.quantity != null) {

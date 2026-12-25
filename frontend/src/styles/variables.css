@@ -29,8 +29,8 @@
   --motion-slow: 320ms;
   --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
 
-  --font-xs: 0.75rem;
-  --font-sm: 0.875rem;
+  --font-xs: 0.8125rem;
+  --font-sm: 0.9375rem;
   --font-md: 1rem;
   --font-lg: 1.125rem;
   --font-xl: 1.375rem;
@@ -124,6 +124,7 @@ a {
 
 @media (max-width: 600px) {
   :root {
+    --font-xs: 0.875rem;
     --font-md: 0.9375rem;
     --font-lg: 1rem;
     --space-8: 1.5rem;

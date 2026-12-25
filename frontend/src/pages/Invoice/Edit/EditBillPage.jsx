@@ -11,6 +11,7 @@ import Text from "../../../components/Text/Text";
 import useInvoice from "../../../hooks/useInvoice";
 import { updateBill } from "../../../redux/billSlice";
 import { getBillFormValues, submitBillForm } from "../../../utils/billForm";
+import { fetchTodaySalesRequest } from "../../../services/api";
 import styles from "./style.module.css";
 
 const EditBillPage = () => {
@@ -33,6 +34,10 @@ const EditBillPage = () => {
 
   const onSubmit = (values) => submitBillForm(values, bill, async (updatedBill) => {
     await dispatch(updateBill({ ...updatedBill, id: bill.id })).unwrap();
+    fetchTodaySalesRequest().catch((requestError) => {
+      const message = requestError instanceof Error ? requestError.message : String(requestError);
+      toast.warning(`Invoice saved, but sales report refresh failed: ${message}`);
+    });
     toast.success("Invoice updated successfully.");
     navigate(viewPath);
   });

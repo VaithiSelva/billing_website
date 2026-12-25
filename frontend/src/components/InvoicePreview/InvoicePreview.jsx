@@ -25,15 +25,8 @@ const InvoicePreview = ({ bill }) => {
           <strong>{bill.customerName || "-"}</strong>
           <span>Date</span>
           <strong>{formatDate(bill.date)}</strong>
-          <span>Address</span>
-          <strong>{bill.customerAddress || "-"}</strong>
         </div>
-        <div>
-          <span>Invoice No</span>
-          <strong>{bill.id || "-"}</strong>
-          <span>Mobile Number</span>
-          <strong>{bill.customerPhone || "-"}</strong>
-        </div>
+        <div><span>Invoice No</span><strong>{bill.id || "-"}</strong></div>
       </section>
 
       <section className={styles.items} aria-label="Product details">

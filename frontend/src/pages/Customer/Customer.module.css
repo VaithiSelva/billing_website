@@ -386,6 +386,11 @@
     flex-direction: column;
   }
 
+  .pageEyebrow,
+  .identityEyebrow {
+    font-size: var(--font-xs);
+  }
+
   .customerPageHeader button {
     width: 100%;
   }
@@ -423,7 +428,7 @@
     flex-direction: column;
     gap: 4px;
     padding-inline: var(--space-1);
-    font-size: 0.7rem;
+    font-size: var(--font-xs);
     white-space: normal;
     text-align: center;
   }

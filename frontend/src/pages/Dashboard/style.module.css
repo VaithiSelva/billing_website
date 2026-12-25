@@ -565,6 +565,14 @@
     font-size: var(--font-sm);
   }
 
+  .heroEyebrow,
+  .spotlightTop,
+  .sectionEyebrow,
+  .productCount,
+  .productFoot {
+    font-size: var(--font-xs);
+  }
+
   .heroActions {
     align-items: flex-start;
     gap: var(--space-4);

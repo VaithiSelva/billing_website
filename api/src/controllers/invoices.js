@@ -35,7 +35,7 @@ const truncateUtf8 = (value, maxBytes) => {
   return result;
 };
 
-const parseBill = (source) => {
+const parseBill = (source, { allowHistoricalProducts = false } = {}) => {
   if (!source || typeof source !== "object" || Array.isArray(source)) {
     throw new ValidationError("Invoice details are required.");
   }
@@ -54,11 +54,22 @@ const parseBill = (source) => {
     throw new ValidationError("An invoice must contain between 1 and 100 products.");
   }
   const products = source.products.map((item) => {
+    const rawProductId = item?.productId;
+    let productId = null;
+    if (rawProductId != null && rawProductId !== "") {
+      productId = typeof rawProductId === "number" || typeof rawProductId === "string"
+        ? Number(rawProductId)
+        : Number.NaN;
+    }
     const productName = typeof item?.productName === "string" ? item.productName.trim() : "";
+    const historicalProduct = allowHistoricalProducts && productId === null
+      && productName.length > 0 && productName.length <= 200;
     const weight = Number(item?.weight ?? 1);
     const bags = Number(item?.bags ?? item?.quantity ?? 1);
     const price = amount(item?.price ?? item?.rate, "Product price");
-    if (!productName || productName.length > 200) throw new ValidationError("Enter a valid product name.");
+    if (!historicalProduct && (!Number.isSafeInteger(productId) || productId <= 0)) {
+      throw new ValidationError("Select an active product from the product list.");
+    }
     if (!Number.isFinite(weight) || weight <= 0 || weight > MAX_AMOUNT) {
       throw new ValidationError("Product weight must be greater than zero.");
     }
@@ -69,7 +80,14 @@ const parseBill = (source) => {
     if (!Number.isFinite(lineAmount) || lineAmount > MAX_AMOUNT) {
       throw new ValidationError("Product amount exceeds the supported limit.");
     }
-    return { productName, weight, bags, price, amount: lineAmount };
+    return {
+      productId,
+      ...(historicalProduct ? { productName } : {}),
+      weight,
+      bags,
+      price,
+      amount: lineAmount,
+    };
   });
   const subtotal = products.reduce((sum, product) => sum + product.amount, 0);
   if (subtotal > MAX_AMOUNT) throw new ValidationError("Invoice subtotal exceeds the supported limit.");
@@ -130,6 +148,13 @@ const bodyJson = async (request) => {
   }
 };
 
+const isInvalidProductSelection = (error) => (
+  error instanceof Error && (
+    error.message.startsWith("Unknown product ID:")
+    || error.message === "Historical product does not belong to this invoice."
+  )
+);
+
 export const getInvoices = async (request, env, url) => {
   let query;
   try {
@@ -152,6 +177,7 @@ export const createInvoiceRequest = async (request, env) => {
     return Response.json({ bill: savedBill }, { status: 201 });
   } catch (error) {
     if (error instanceof ValidationError) return jsonError(error.message);
+    if (isInvalidProductSelection(error)) return jsonError(error.message);
     throw error;
   }
 };
@@ -163,11 +189,12 @@ export const getInvoiceRequest = async (env, invoiceNumber) => {
 
 export const updateInvoiceRequest = async (request, env, invoiceNumber) => {
   try {
-    const bill = parseBill(await bodyJson(request));
+    const bill = parseBill(await bodyJson(request), { allowHistoricalProducts: true });
     const savedBill = await updateInvoice(env.DB, invoiceNumber, bill);
     return savedBill ? Response.json({ bill: savedBill }) : jsonError("Invoice not found.", 404);
   } catch (error) {
     if (error instanceof ValidationError) return jsonError(error.message);
+    if (isInvalidProductSelection(error)) return jsonError(error.message);
     throw error;
   }
 };

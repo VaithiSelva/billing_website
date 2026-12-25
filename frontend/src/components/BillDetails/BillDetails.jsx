@@ -16,8 +16,6 @@ const BillDetails = ({ bill, language = "en", pdfMode = false }) => {
     <DocumentFrame title={labels.invoice} reference={bill.id} date={bill.date} language={language} pdfMode={pdfMode}>
       <section className={styles.customer} aria-label={labels.customer}>
         <div><span>{labels.customer}</span><strong>{bill.customerName || "-"}</strong></div>
-        <div><span>{labels.address}</span><strong>{bill.customerAddress || "-"}</strong></div>
-        <div><span>{labels.phone}</span><strong>{bill.customerPhone || "-"}</strong></div>
       </section>
 
       <section className={styles.products} aria-label={labels.productDetails}>

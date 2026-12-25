@@ -24,13 +24,24 @@ export const createSession = async (db, email) => {
 export const findSession = async (db, token) => {
   const tokenHash = await hashSessionToken(token);
   return db.prepare(
-    "SELECT email, expires_at FROM sessions WHERE token_hash = ? AND expires_at > ?",
+    `SELECT sessions.email, sessions.expires_at,
+      COALESCE(users.id, '') AS id,
+      COALESCE(users.name, 'Administrator') AS name,
+      COALESCE(users.role, 'Administrator') AS role,
+      COALESCE(users.two_factor_enabled, 0) AS two_factor_enabled
+     FROM sessions
+     LEFT JOIN users ON LOWER(users.email) = LOWER(sessions.email)
+     WHERE sessions.token_hash = ? AND sessions.expires_at > ?`,
   ).bind(tokenHash, Math.floor(Date.now() / 1000)).first();
 };
 
 export const deleteSession = async (db, token) => {
   const tokenHash = await hashSessionToken(token);
   await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(tokenHash).run();
+};
+
+export const deleteSessionsForEmail = async (db, email) => {
+  await db.prepare("DELETE FROM sessions WHERE email = ?").bind(email.toLowerCase()).run();
 };
 
 export { SESSION_TTL_SECONDS };

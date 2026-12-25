@@ -125,13 +125,31 @@ export const deleteAllBillsRequest = () => apiRequest("/bills", {
   method: "DELETE",
 });
 
-export const fetchProductsRequest = async () => {
-  const result = await apiRequest("/products");
+export const fetchProductsRequest = async (filters = {}) => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== "" && value != null) params.set(key, String(value));
+  }
+  const result = await apiRequest(`/products${params.size ? `?${params}` : ""}`);
   if (!Array.isArray(result?.products)) {
     throw new Error("The products API response is invalid.");
   }
   return result.products;
 };
+
+export const createProductRequest = (product) => apiRequest("/products", {
+  method: "POST",
+  body: JSON.stringify(product),
+}).then((result) => result?.product);
+
+export const updateProductRequest = (id, product) => apiRequest(`/products/${encodeURIComponent(id)}`, {
+  method: "PUT",
+  body: JSON.stringify(product),
+}).then((result) => result?.product);
+
+export const deleteProductRequest = (id) => apiRequest(`/products/${encodeURIComponent(id)}`, {
+  method: "DELETE",
+});
 
 export const fetchCustomersRequest = async (filters = {}) => {
   const params = new URLSearchParams();
@@ -175,3 +193,33 @@ export const fetchTodaySalesRequest = (filters = {}) => {
 };
 
 export const fetchDailyLimitRequest = () => apiRequest("/daily-limit");
+
+export const fetchUsersRequest = (filters = {}) => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== "" && value != null) params.set(key, String(value));
+  }
+  return apiRequest(`/users${params.size ? `?${params}` : ""}`);
+};
+
+export const createUserRequest = (user) => apiRequest("/users", {
+  method: "POST",
+  body: JSON.stringify(user),
+});
+
+export const updateUserRequest = (id, user) => apiRequest(`/users/${encodeURIComponent(id)}`, {
+  method: "PATCH",
+  body: JSON.stringify(user),
+});
+
+export const deleteUserRequest = (id) => apiRequest(`/users/${encodeURIComponent(id)}`, {
+  method: "DELETE",
+});
+
+export const unlockUserRequest = (id) => apiRequest(`/users/${encodeURIComponent(id)}/unlock`, {
+  method: "POST",
+});
+
+export const resetUserTotpRequest = (id) => apiRequest(`/users/${encodeURIComponent(id)}/totp/reset`, {
+  method: "POST",
+});

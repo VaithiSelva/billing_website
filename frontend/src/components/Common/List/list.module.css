@@ -102,7 +102,7 @@
 }
 
 .searchActions button {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 var(--space-3);
   font-size: var(--font-xs);
 }
@@ -145,7 +145,7 @@
 .loadMoreButtonCompact {
   width: 100%;
   min-width: 0;
-  min-height: 38px;
+  min-height: 44px;
   padding: var(--space-2) var(--space-3);
   border: 0;
   border-radius: var(--radius-sm);
@@ -227,7 +227,7 @@
   color: #fff;
   background: #20332f;
   content: attr(data-tooltip);
-  font-size: 11px;
+  font-size: var(--font-xs);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -303,4 +303,14 @@
     align-items: center;
   }
 
+  .rowActions button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .rowActions {
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
 }

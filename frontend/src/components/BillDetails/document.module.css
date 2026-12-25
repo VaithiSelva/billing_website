@@ -46,18 +46,18 @@
 }
 
 .shopDetails strong {
-  font-size: var(--font-md);
+  font-size: var(--font-xl);
 }
 
 .shopDetails span {
   color: var(--color-brand);
-  font-size: var(--font-sm);
+  font-size: var(--font-lg);
   font-weight: 750;
 }
 
 .shopDetails small {
   color: var(--color-muted);
-  font-size: var(--font-xs);
+  font-size: var(--font-sm);
   line-height: 1.35;
 }
 

@@ -6,8 +6,13 @@ const invoiceSelect = `
 `;
 
 const itemSelect = `
-  SELECT product_name, weight, bags, quantity, price, amount, product_id
-  FROM invoice_items WHERE invoice_id = ? ORDER BY position
+  SELECT invoice_items.product_name, invoice_items.weight, invoice_items.bags,
+         invoice_items.quantity, invoice_items.price, invoice_items.amount,
+         invoice_items.product_id, products.is_active AS product_is_active
+  FROM invoice_items
+  LEFT JOIN products ON products.id = invoice_items.product_id
+  WHERE invoice_items.invoice_id = ?
+  ORDER BY invoice_items.position
 `;
 
 const mapInvoice = (row, items) => ({
@@ -18,6 +23,7 @@ const mapInvoice = (row, items) => ({
   customerPhone: row.customer_phone,
   date: row.invoice_date,
   products: items.map((item) => ({
+    productId: Number(item.product_is_active) ? item.product_id : null,
     productName: item.product_name,
     weight: item.weight,
     bags: item.bags,
@@ -50,8 +56,14 @@ const mapInvoicesWithItems = async (db, rows) => {
     const batch = rows.slice(offset, offset + chunkSize);
     const placeholders = batch.map(() => "?").join(", ");
     const items = await db.prepare(`
-      SELECT invoice_id, product_name, weight, bags, quantity, price, amount
-      FROM invoice_items WHERE invoice_id IN (${placeholders}) ORDER BY invoice_id, position
+      SELECT invoice_items.invoice_id, invoice_items.product_name,
+             invoice_items.weight, invoice_items.bags, invoice_items.quantity,
+             invoice_items.price, invoice_items.amount,
+             invoice_items.product_id, products.is_active AS product_is_active
+      FROM invoice_items
+      LEFT JOIN products ON products.id = invoice_items.product_id
+      WHERE invoice_items.invoice_id IN (${placeholders})
+      ORDER BY invoice_items.invoice_id, invoice_items.position
     `).bind(...batch.map((row) => row.id)).all();
     for (const item of items.results || []) {
       itemsByInvoice.get(item.invoice_id)?.push(item);
@@ -203,6 +215,14 @@ export const getInvoiceSummary = async (db) => {
 };
 
 export const createInvoice = async (db, bill) => {
+  const resolvedProducts = [];
+  for (const item of bill.products) {
+    const product = await db.prepare(
+      "SELECT id, name FROM products WHERE id = ? AND is_active = 1",
+    ).bind(item.productId).first();
+    if (!product) throw new Error(`Unknown product ID: ${item.productId}`);
+    resolvedProducts.push({ ...item, productId: product.id, productName: product.name });
+  }
   let counter = await db.prepare(
     "UPDATE invoice_sequences SET next_value = next_value + 1 WHERE id = 1 RETURNING next_value - 1 AS value",
   ).first();
@@ -219,14 +239,6 @@ export const createInvoice = async (db, bill) => {
     phone: bill.customerPhone,
     address: bill.customerAddress,
   });
-  const resolvedProducts = [];
-  for (const item of bill.products) {
-    const product = await db.prepare(
-      "SELECT id FROM products WHERE lower(name) = lower(?) AND is_active = 1",
-    ).bind(item.productName).first();
-    if (!product) throw new Error(`Unknown product: ${item.productName}`);
-    resolvedProducts.push({ ...item, productId: product.id });
-  }
   const insertInvoice = db.prepare(`
     INSERT INTO invoices (
       id, invoice_number, customer_name, customer_address, customer_phone, invoice_date,
@@ -281,19 +293,38 @@ export const updateInvoice = async (db, invoiceNumber, bill) => {
     .bind(invoiceNumber).first();
   if (!row) return null;
   const oldItems = await loadItems(db, row.id);
+  const resolvedProducts = [];
+  const matchedHistoricalItems = new Set();
+  for (const item of bill.products) {
+    if (item.productId == null) {
+      const historicalIndex = oldItems.findIndex((oldItem, index) => (
+        !matchedHistoricalItems.has(index)
+        && !Number(oldItem.product_is_active)
+        && oldItem.product_name.trim() === item.productName
+      ));
+      if (historicalIndex < 0) {
+        throw new Error("Historical product does not belong to this invoice.");
+      }
+      matchedHistoricalItems.add(historicalIndex);
+      const historicalItem = oldItems[historicalIndex];
+      resolvedProducts.push({
+        ...item,
+        productId: historicalItem.product_id,
+        productName: historicalItem.product_name,
+      });
+      continue;
+    }
+    const product = await db.prepare(
+      "SELECT id, name FROM products WHERE id = ? AND is_active = 1",
+    ).bind(item.productId).first();
+    if (!product) throw new Error(`Unknown product ID: ${item.productId}`);
+    resolvedProducts.push({ ...item, productId: product.id, productName: product.name });
+  }
   const customer = await createOrUpdateCustomer(db, {
     name: bill.customerName,
     phone: bill.customerPhone,
     address: bill.customerAddress,
   });
-  const resolvedProducts = [];
-  for (const item of bill.products) {
-    const product = await db.prepare(
-      "SELECT id FROM products WHERE lower(name) = lower(?) AND is_active = 1",
-    ).bind(item.productName).first();
-    if (!product) throw new Error(`Unknown product: ${item.productName}`);
-    resolvedProducts.push({ ...item, productId: product.id });
-  }
   const statements = [
     db.prepare(`
       UPDATE invoices SET

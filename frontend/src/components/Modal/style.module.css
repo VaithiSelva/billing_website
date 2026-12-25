@@ -11,9 +11,11 @@
 }
 
 .modal {
+  display: flex;
+  flex-direction: column;
   width: min(100%, 620px);
   max-height: min(88vh, 900px);
-  overflow: auto;
+  overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
@@ -35,6 +37,7 @@
 
 .header {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
@@ -64,7 +67,30 @@
 }
 
 .content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-6);
+}
+
+.footer {
+  flex: 0 0 auto;
+  padding: var(--space-5) var(--space-6);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+@media (max-width: 480px) {
+  .backdrop {
+    padding: var(--space-3);
+  }
+
+  .header,
+  .content,
+  .footer {
+    padding: var(--space-4);
+  }
 }
 
 @keyframes enter {

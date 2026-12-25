@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { formValueSelector, initialize, touch } from "redux-form";
+import { formValueSelector, getFormSyncErrors, initialize, touch } from "redux-form";
 import { toast } from "react-toastify";
 import BillFormFields from "../BillFormFields/BillFormFields";
 import Card from "../Card/Card";
@@ -26,16 +26,12 @@ const BillFormView = ({
     if (error) toast.error(error);
   }, [error]);
   const selectForm = formValueSelector(formName);
+  const customerError = useSelector((state) => getFormSyncErrors(formName)(state)?.customerName);
   const values = useSelector((state) => ({
-    customerName: selectForm(state, "customerName") || "",
-    customerAddress: selectForm(state, "customerAddress") || "",
-    customerPhone: selectForm(state, "customerPhone") || "",
-    date: selectForm(state, "date") || "",
     previousPending: selectForm(state, "previousPending") || 0,
     transportCharge: selectForm(state, "transportCharge") || 0,
   }));
   const products = useSelector((state) => selectForm(state, "products") || []);
-  const [activeStep, setActiveStep] = useState(0);
   const subtotal = products.reduce(
     (sum, product) => sum + (Number(product?.price) || 0)
       * (Number(product?.weight) || 0),
@@ -47,44 +43,21 @@ const BillFormView = ({
   const previousPending = Number(values.previousPending) || 0;
   const transportCharge = Number(values.transportCharge) || 0;
 
-  const onOpen = (step) => {
-    setActiveStep(step);
-  };
-
-  const validateCustomer = () => {
-    dispatch(touch(formName, "date"));
-    if (!values.customerName.trim() || !values.customerAddress.trim()
-      || !values.customerPhone.trim() || !values.date) return false;
-    setActiveStep(1);
-    return true;
-  };
-
-  const validateProducts = () => {
-    const invalidProducts = !products.length || products.some((product) => (
-      !product?.productName?.trim()
-      || !Number.isFinite(Number(product?.price))
-      || Number(product?.price) < 0
-      || !Number.isFinite(Number(product?.weight))
-      || Number(product?.weight) <= 0
-      || !Number.isFinite(Number(product?.bags))
-      || Number(product?.bags) <= 0
-    ));
-    dispatch(touch(formName, ...(products.map((_, index) => [
-      `products[${index}].productName`,
-      `products[${index}].price`,
-      `products[${index}].weight`,
-      `products[${index}].bags`,
-    ]).flat())));
-    if (invalidProducts) return false;
-    setActiveStep(2);
-    return true;
-  };
-
   const submitFinal = () => {
     dispatch(touch(
       formName,
+      "customerName",
+      "customerAddress",
+      "customerPhone",
+      "date",
       "previousPending",
       "transportCharge",
+      ...products.flatMap((_, index) => [
+        `products[${index}].productId`,
+        `products[${index}].price`,
+        `products[${index}].weight`,
+        `products[${index}].bags`,
+      ]),
     ));
     if (Number(values.previousPending) < 0 || Number(values.transportCharge) < 0) return;
     handleSubmit(onSubmit)();
@@ -93,15 +66,11 @@ const BillFormView = ({
   const formContent = (
     <>
       <BillFormFields
-        activeStep={activeStep}
         loading={submitting}
         onCancel={onCancel}
-        onOpen={onOpen}
-        onBack={() => setActiveStep((current) => Math.max(0, current - 1))}
-        onCustomerNext={validateCustomer}
-        onProductNext={validateProducts}
         onFinal={submitFinal}
         customerSelector={<CustomerSelector formName={formName} />}
+        customerError={customerError}
       />
       <div className={styles.totals}>
         <span>Current bill amount</span><strong>{formatCurrency(currentBillAmount)}</strong>

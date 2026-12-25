@@ -29,6 +29,48 @@
   gap: var(--space-2);
 }
 
+.languageToggle {
+  position: relative;
+  display: grid;
+  width: 132px;
+  min-height: 42px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  background: var(--color-panel);
+  font-size: var(--font-sm);
+  font-weight: 700;
+}
+
+.languageToggle > span:not(.languageToggleIndicator) {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.selectedLanguage {
+  color: var(--color-surface);
+}
+
+.languageToggleIndicator {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  transition: transform var(--motion-base) var(--motion-ease);
+}
+
+.tamilLanguage .languageToggleIndicator {
+  transform: translateX(100%);
+}
+
 .downloadActions {
   display: flex;
   justify-content: flex-end;
@@ -45,17 +87,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
-}
-
-.languageSection {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.languageLabel {
-  color: var(--color-ink);
-  font-size: var(--font-sm);
-  font-weight: 650;
 }
 
 .shareHint {
@@ -93,6 +124,13 @@
     min-height: 42px;
     padding: var(--space-2) var(--space-3);
     font-size: var(--font-xs);
+  }
+
+  .headingActions .languageToggle {
+    flex: 0 0 132px;
+    min-height: 42px;
+    padding: 3px;
+    font-size: var(--font-sm);
   }
 
   .shareMethods {

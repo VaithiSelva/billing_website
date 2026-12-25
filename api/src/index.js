@@ -1,8 +1,10 @@
 import { requireAuth } from "./middleware/auth.js";
-import { handleAuthRoute } from "./routes/auth.js";
+import { handleAuthenticatedAuthRoute, handleAuthRoute } from "./routes/auth.js";
+import { handleUserRoute } from "./routes/users.js";
 import { handleInvoiceRoute } from "./routes/invoices.js";
 import { handleCustomerRoute } from "./routes/customers.js";
 import { handleReportRoute } from "./routes/reports.js";
+import { handleProductRoute } from "./routes/products.js";
 import { recordUsage } from "./db/usage.js";
 
 const json = (body, status) => Response.json(body, { status });
@@ -59,7 +61,15 @@ export default {
       if (!response && url.pathname === "/auth/session" && request.method === "GET") {
         const session = await requireAuth(request, env);
         response = session
-          ? json({ user: { name: "Administrator", email: session.email, role: "Administrator" } }, 200)
+          ? json({
+            user: {
+              id: session.id,
+              name: session.name,
+              email: session.email,
+              role: session.role,
+              twoFactorEnabled: Boolean(session.two_factor_enabled),
+            },
+          }, 200)
           : json({ message: "Authentication required." }, 401);
       }
       if (!response) {
@@ -67,7 +77,16 @@ export default {
         if (!session) {
           response = json({ message: "Authentication required." }, 401);
         } else {
-          response = await handleCustomerRoute(request, env, url)
+          response = await handleAuthenticatedAuthRoute(
+            request,
+            env,
+            url.pathname,
+            request.method.toUpperCase(),
+            session,
+          )
+            || await handleUserRoute(request, env, url.pathname, request.method.toUpperCase(), session)
+            || await handleProductRoute(request, env, url)
+            || await handleCustomerRoute(request, env, url)
             || await handleReportRoute(request, env, url)
             || await handleInvoiceRoute(request, env, url)
             || json({ message: "Not found." }, 404);

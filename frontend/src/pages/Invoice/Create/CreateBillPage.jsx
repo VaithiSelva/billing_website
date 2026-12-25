@@ -8,6 +8,7 @@ import Text from "../../../components/Text/Text";
 import CreateBillForm from "../../../components/BillForm/CreateBillForm";
 import { createBill } from "../../../redux/billSlice";
 import { initialBillValues, submitBillForm } from "../../../utils/billForm";
+import { fetchTodaySalesRequest } from "../../../services/api";
 import styles from "./style.module.css";
 
 const CreateBillPage = () => {
@@ -20,6 +21,10 @@ const CreateBillPage = () => {
 
   const onSubmit = (values) => submitBillForm(values, {}, async (bill) => {
     const savedBill = await dispatch(createBill(bill)).unwrap();
+    fetchTodaySalesRequest().catch((requestError) => {
+      const message = requestError instanceof Error ? requestError.message : String(requestError);
+      toast.warning(`Invoice saved, but sales report refresh failed: ${message}`);
+    });
     toast.success("Invoice created successfully.");
     navigate(`/dashboard/bills/${encodeURIComponent(savedBill.id)}`);
   });

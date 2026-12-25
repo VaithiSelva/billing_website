@@ -60,7 +60,14 @@
 
 .navigation {
   display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: start;
   gap: var(--space-1);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
 }
 
 .link {
@@ -192,5 +199,10 @@
   .open {
     transform: translateX(0);
     box-shadow: var(--shadow-modal);
+  }
+
+  .sectionLabel,
+  .version {
+    font-size: var(--font-xs);
   }
 }

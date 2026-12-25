@@ -29,7 +29,7 @@
   border-radius: 19px;
   background: var(--color-surface);
   text-align: left;
-  cursor: pointer;
+  cursor: default;
   transition: background 160ms ease, border-radius 160ms ease;
 }
 
@@ -38,18 +38,6 @@
   border-bottom: 1px solid var(--color-border);
   border-radius: 19px 19px 0 0;
   background: linear-gradient(110deg, #f1faf6, #f8fcfa);
-}
-
-.sectionToggle:not(:disabled):hover {
-  background: #f5fbf8;
-}
-
-.sectionToggle[aria-expanded="true"]:hover {
-  background: linear-gradient(110deg, #f1faf6, #f8fcfa);
-}
-
-.sectionToggle:disabled {
-  cursor: not-allowed;
 }
 
 .sectionToggle > span {
@@ -76,7 +64,7 @@
 
 .sectionToggle small {
   color: var(--color-brand);
-  font-size: 0.65rem;
+  font-size: var(--font-xs);
   font-weight: 800;
   letter-spacing: 0.08em;
 }
@@ -312,7 +300,7 @@
   }
 
   .sectionToggle small {
-    font-size: 0.6rem;
+    font-size: var(--font-xs);
   }
 
   .sectionToggle strong {
@@ -320,7 +308,7 @@
   }
 
   .sectionToggle em {
-    font-size: 0.75rem;
+    font-size: var(--font-sm);
   }
 
   .sectionContent {
@@ -356,8 +344,7 @@
   }
 
   .sectionActions button {
-    min-height: 42px;
+    min-height: 44px;
     padding: var(--space-2);
   }
-
 }

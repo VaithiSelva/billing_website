@@ -110,21 +110,27 @@ const CustomerListPage = () => {
         }}
       />
       {deleteTarget && (
-        <Modal title="Delete customer?" onClose={() => setDeleteTarget(null)} size="small">
+        <Modal
+          title="Delete customer?"
+          onClose={() => setDeleteTarget(null)}
+          size="small"
+          footer={(
+            <div className={styles.actions}>
+              <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
+              <Button variant="danger" onClick={async () => {
+                try {
+                  await deleteCustomerRequest(deleteTarget.id);
+                  toast.success("Customer deleted successfully.");
+                  setDeleteTarget(null);
+                  setRefreshKey((value) => value + 1);
+                } catch (requestError) {
+                  toast.error(requestError instanceof Error ? requestError.message : String(requestError));
+                }
+              }}>Delete</Button>
+            </div>
+          )}
+        >
           <Text>Customers with saved invoices cannot be deleted.</Text>
-          <div className={styles.actions}>
-            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-            <Button variant="danger" onClick={async () => {
-              try {
-                await deleteCustomerRequest(deleteTarget.id);
-                toast.success("Customer deleted successfully.");
-                setDeleteTarget(null);
-                setRefreshKey((value) => value + 1);
-              } catch (requestError) {
-                toast.error(requestError instanceof Error ? requestError.message : String(requestError));
-              }
-            }}>Delete</Button>
-          </div>
         </Modal>
       )}
     </div>

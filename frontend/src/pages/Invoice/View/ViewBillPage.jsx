@@ -18,16 +18,16 @@ const ViewBillPage = () => {
   const navigate = useNavigate();
   const { bill, loading, error } = useInvoice(billId);
   const requestInvoiceDownload = useInvoiceDownload();
+  const [language, setLanguage] = useState("en");
   const [shareBill, setShareBill] = useState(null);
   const [shareChannel, setShareChannel] = useState("whatsapp");
-  const [shareLanguage, setShareLanguage] = useState("en");
   const [recipients, setRecipients] = useState({ whatsapp: "", email: "" });
   const [shareFile, setShareFile] = useState(null);
   const [shareFileLanguage, setShareFileLanguage] = useState("");
   const [shareError, setShareError] = useState("");
   const [sharing, setSharing] = useState(false);
   const preparingShare = Boolean(
-    shareBill && !shareError && (!shareFile || shareFileLanguage !== shareLanguage),
+    shareBill && !shareError && (!shareFile || shareFileLanguage !== language),
   );
 
   useEffect(() => {
@@ -40,12 +40,12 @@ const ViewBillPage = () => {
 
     const prepareInvoice = async () => {
       try {
-        const pdf = await createInvoicePdfBlob(shareBill, shareLanguage);
+        const pdf = await createInvoicePdfBlob(shareBill, language);
         const filename = `${String(shareBill.id || "invoice").replace(/[\\/:*?"<>|]/g, "-")}.pdf`;
         const file = new File([pdf], filename, { type: "application/pdf" });
         if (!cancelled) {
           setShareFile(file);
-          setShareFileLanguage(shareLanguage);
+          setShareFileLanguage(language);
         }
       } catch (preparationError) {
         if (!cancelled) {
@@ -58,13 +58,12 @@ const ViewBillPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [shareBill, shareLanguage]);
+  }, [shareBill, language]);
 
   const openShareDialog = () => {
     const hasPhone = Boolean(bill.customerPhone?.trim());
     setRecipients({ whatsapp: bill.customerPhone || "", email: "" });
     setShareChannel(hasPhone ? "whatsapp" : "email");
-    setShareLanguage("en");
     setShareError("");
     setShareFile(null);
     setShareFileLanguage("");
@@ -85,7 +84,7 @@ const ViewBillPage = () => {
       setShareError("Enter a valid customer email address.");
       return;
     }
-    if (!shareFile) return;
+    if (!shareFile || shareFileLanguage !== language) return;
     if (typeof navigator.share !== "function") {
       setShareError("File sharing is not supported in this browser. Try a supported mobile browser.");
       return;
@@ -122,6 +121,21 @@ const ViewBillPage = () => {
         </div>
         {bill && (
           <div className={styles.headingActions}>
+            <button
+              type="button"
+              className={`${styles.languageToggle} ${language === "ta" ? styles.tamilLanguage : ""}`}
+              role="switch"
+              aria-checked={language === "ta"}
+              aria-label={`Bill language: ${language === "ta" ? "Tamil" : "English"}`}
+              onClick={() => {
+                setLanguage((current) => (current === "en" ? "ta" : "en"));
+                setShareError("");
+              }}
+            >
+              <span className={language === "en" ? styles.selectedLanguage : ""}>English</span>
+              <span className={language === "ta" ? styles.selectedLanguage : ""}>தமிழ்</span>
+              <span className={styles.languageToggleIndicator} aria-hidden="true" />
+            </button>
             <Button variant="secondary" onClick={() => navigate(`/dashboard/bills/${encodeURIComponent(bill.id)}/edit`)}>
               <Icon name="edit" size={16} /> Edit bill
             </Button>
@@ -132,19 +146,35 @@ const ViewBillPage = () => {
       {loading && <Text role="status">Loading bill details...</Text>}
       {bill && (
         <>
-          <BillDetails bill={bill} />
+          <BillDetails bill={bill} language={language} />
           <div className={styles.downloadActions}>
             <Button variant="secondary" size="large" onClick={openShareDialog}>
               <Icon name="share" size={17} /> Share invoice
             </Button>
-            <Button size="large" onClick={() => requestInvoiceDownload(bill)}>
+            <Button size="large" onClick={() => requestInvoiceDownload(bill, language)}>
               <Icon name="download" size={17} /> Download PDF
             </Button>
           </div>
         </>
       )}
       {shareBill && (
-        <Modal title="Share invoice" onClose={closeShareDialog} size="small">
+        <Modal
+          title="Share invoice"
+          onClose={closeShareDialog}
+          size="small"
+          footer={(
+            <div className={styles.shareActions}>
+              <Button variant="secondary" onClick={closeShareDialog} disabled={sharing}>Cancel</Button>
+              <Button
+                loading={sharing}
+                disabled={preparingShare || !shareFile || shareFileLanguage !== language}
+                onClick={shareInvoice}
+              >
+                <Icon name="share" size={16} /> Share PDF
+              </Button>
+            </div>
+          )}
+        >
           <div className={styles.shareDialog}>
             <Text>Choose where to share the PDF attachment.</Text>
             <div className={styles.shareMethods} role="group" aria-label="Share method">
@@ -169,31 +199,6 @@ const ViewBillPage = () => {
                 <Icon name="mail" size={17} /> Email
               </Button>
             </div>
-            <div className={styles.languageSection}>
-              <Text as="span" className={styles.languageLabel}>Invoice language</Text>
-              <div className={styles.shareMethods} role="group" aria-label="Invoice language">
-                <Button
-                  variant={shareLanguage === "en" ? "primary" : "secondary"}
-                  aria-pressed={shareLanguage === "en"}
-                  onClick={() => {
-                    setShareLanguage("en");
-                    setShareError("");
-                  }}
-                >
-                  English
-                </Button>
-                <Button
-                  variant={shareLanguage === "ta" ? "primary" : "secondary"}
-                  aria-pressed={shareLanguage === "ta"}
-                  onClick={() => {
-                    setShareLanguage("ta");
-                    setShareError("");
-                  }}
-                >
-                  தமிழ்
-                </Button>
-              </div>
-            </div>
             <FieldInput
               input={{
                 name: "invoice-share-recipient",
@@ -215,12 +220,6 @@ const ViewBillPage = () => {
                 : "The PDF stays in memory. In the device share sheet, choose WhatsApp or email and select the customer. Your recipient is included in the share note."}
             </Text>
             {shareError && <Text className={styles.shareError} role="alert">{shareError}</Text>}
-            <div className={styles.shareActions}>
-              <Button variant="secondary" onClick={closeShareDialog} disabled={sharing}>Cancel</Button>
-              <Button loading={sharing} disabled={preparingShare || !shareFile} onClick={shareInvoice}>
-                <Icon name="share" size={16} /> Share PDF
-              </Button>
-            </div>
           </div>
         </Modal>
       )}

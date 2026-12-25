@@ -185,12 +185,18 @@ const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
         }}
       />
       {deleteTarget && (
-        <Modal title="Delete this invoice?" onClose={() => setDeleteTarget(null)} size="small">
+        <Modal
+          title="Delete this invoice?"
+          onClose={() => setDeleteTarget(null)}
+          size="small"
+          footer={(
+            <div className={styles.actions}>
+              <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
+              <Button variant="danger" loading={deleting} onClick={removeInvoice}>Delete invoice</Button>
+            </div>
+          )}
+        >
           <Text>This permanently removes invoice <strong>{deleteTarget.id}</strong>.</Text>
-          <div className={styles.actions}>
-            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-            <Button variant="danger" loading={deleting} onClick={removeInvoice}>Delete invoice</Button>
-          </div>
         </Modal>
       )}
     </>

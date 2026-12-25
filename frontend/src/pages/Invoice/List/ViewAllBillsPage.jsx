@@ -143,12 +143,18 @@ const ViewAllBillsPage = () => {
       </div>
       {billsError && <Text role="alert">{billsError}</Text>}
       {deleteTarget && (
-        <Modal title="Delete this invoice?" onClose={() => setDeleteTarget(null)} size="small">
+        <Modal
+          title="Delete this invoice?"
+          onClose={() => setDeleteTarget(null)}
+          size="small"
+          footer={(
+            <div className={styles.modalActions}>
+              <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
+              <Button variant="danger" loading={deleting} onClick={confirmDelete}>Delete invoice</Button>
+            </div>
+          )}
+        >
           <Text className={styles.confirmText}>This permanently removes invoice <strong>{deleteTarget.id}</strong>.</Text>
-          <div className={styles.modalActions}>
-            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-            <Button variant="danger" loading={deleting} onClick={confirmDelete}>Delete invoice</Button>
-          </div>
         </Modal>
       )}
     </div>

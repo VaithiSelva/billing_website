@@ -18,6 +18,73 @@
   min-height: 260px;
 }
 
+.securityCard {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.securityHeader p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+}
+
+.securityForm {
+  display: grid;
+  max-width: 520px;
+  gap: var(--space-4);
+}
+
+.securityForm > p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+  line-height: 1.55;
+}
+
+.securityForm > button {
+  justify-self: start;
+}
+
+.securityError {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.recoveryResult {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.recoveryResult > p {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--font-sm);
+}
+
+.recoveryResult > button {
+  justify-self: start;
+}
+
+.recoveryCodes {
+  display: grid;
+  max-width: 620px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+}
+
+.recoveryCodes code {
+  overflow-wrap: anywhere;
+  color: var(--color-ink);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: var(--font-sm);
+  font-weight: 700;
+  text-align: center;
+}
+
 .profileCard {
   display: grid;
   align-content: center;
@@ -101,5 +168,14 @@
 
   .shopCard img {
     width: 150px;
+  }
+
+  .recoveryCodes {
+    grid-template-columns: 1fr;
+  }
+
+  .securityForm > button,
+  .recoveryResult > button {
+    width: 100%;
   }
 }

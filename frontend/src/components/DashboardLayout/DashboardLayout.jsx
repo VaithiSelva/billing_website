@@ -18,10 +18,12 @@ const pageDetails = {
   "/dashboard/create-bill": ["Create bill", "Create and save a customer invoice."],
   "/dashboard/bills": ["All bills", "Search, review, and manage your invoices."],
   "/dashboard/customers": ["Customers", "Search and manage customer records."],
-  "/dashboard/reports/today": ["Today sales", "Review and download today's sales report."],
+  "/dashboard/products": ["Products", "Search and manage products available on invoices."],
+  "/dashboard/reports/today": ["Today sales", "Review yesterday's and today's sales by product."],
   "/dashboard/daily-limit": ["Daily limit", "Review usage and Cloudflare plan limits."],
   "/dashboard/delete-bills": ["Delete bills", "Review and manage your billing records."],
-  "/dashboard/profile": ["Profile", "View your account and shop branding."],
+  "/dashboard/profile": ["Profile & security", "Manage your account details and recovery codes."],
+  "/dashboard/users": ["Users", "Create and manage billing workspace accounts."],
 };
 
 const DashboardLayout = () => {
@@ -105,6 +107,7 @@ const DashboardLayout = () => {
         open={menuOpen}
         onNavigate={() => setMenuOpen(false)}
         onLogout={() => setLogoutConfirmOpen(true)}
+        isAdmin={user?.role === "Administrator"}
       />
       {menuOpen && <button className={styles.scrim} aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <div className={styles.main}>
@@ -118,12 +121,18 @@ const DashboardLayout = () => {
         </main>
       </div>
       {logoutConfirmOpen && (
-        <Modal title="Log out?" onClose={() => setLogoutConfirmOpen(false)} size="small">
+        <Modal
+          title="Log out?"
+          onClose={() => setLogoutConfirmOpen(false)}
+          size="small"
+          footer={(
+            <div className={styles.logoutActions}>
+              <Button variant="secondary" onClick={() => setLogoutConfirmOpen(false)}>Cancel</Button>
+              <Button variant="danger" onClick={handleLogout}>Log out</Button>
+            </div>
+          )}
+        >
           <p>Are you sure you want to log out of your billing workspace?</p>
-          <div className={styles.logoutActions}>
-            <Button variant="secondary" onClick={() => setLogoutConfirmOpen(false)}>Cancel</Button>
-            <Button variant="danger" onClick={handleLogout}>Log out</Button>
-          </div>
         </Modal>
       )}
     </div>

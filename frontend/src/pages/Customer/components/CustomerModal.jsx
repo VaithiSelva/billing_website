@@ -48,8 +48,18 @@ const CustomerModal = ({ open, onClose, onSaved }) => {
   };
 
   return (
-    <Modal title="Add new customer" onClose={close} size="small">
-      <form className={`${styles.form} ${styles.customerModalForm}`} onSubmit={submit} noValidate>
+    <Modal
+      title="Add new customer"
+      onClose={close}
+      size="small"
+      footer={(
+        <div className={styles.actions}>
+          <Button type="button" variant="secondary" onClick={close}>Cancel</Button>
+          <Button type="submit" form="customer-form" loading={saving}>Save customer</Button>
+        </div>
+      )}
+    >
+      <form id="customer-form" className={`${styles.form} ${styles.customerModalForm}`} onSubmit={submit} noValidate>
         <label>
           <span>Customer name <span className={styles.required}>*</span></span>
           <input
@@ -88,10 +98,6 @@ const CustomerModal = ({ open, onClose, onSaved }) => {
           />
           {fieldErrors.address && <span className={styles.fieldError} id="customer-address-error">{fieldErrors.address}</span>}
         </label>
-        <div className={styles.actions}>
-          <Button type="button" variant="secondary" onClick={close}>Cancel</Button>
-          <Button type="submit" loading={saving}>Save customer</Button>
-        </div>
       </form>
     </Modal>
   );

@@ -13,11 +13,16 @@ import CustomerListPage from "../pages/Customer/List/CustomerListPage";
 import TodaySalesPage from "../pages/Reports/TodaySales/TodaySalesPage";
 import DailyLimitPage from "../pages/DailyLimit/DailyLimitPage";
 import CustomerDashboardPage from "../pages/Customer/View/CustomerDashboardPage";
+import UsersPage from "../pages/Account/Users/UsersPage";
+import ProductsPage from "../pages/Products/ProductsPage";
 
 const AppRoutes = () => (
   <BrowserRouter>
     <Routes>
       <Route path="/" element={<LoginPage />} />
+      <Route path="/admin-account-recovery" element={<LoginPage mode="admin-account-recovery" />} />
+      <Route path="/forgot-password" element={<LoginPage mode="forgot-password" />} />
+      <Route path="/verify-otp" element={<LoginPage mode="verify-otp" />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<DashboardPage />} />
@@ -28,9 +33,11 @@ const AppRoutes = () => (
           <Route path="delete-bills" element={<DeleteAllBillsPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="customers" element={<CustomerListPage />} />
+          <Route path="products" element={<ProductsPage />} />
           <Route path="customers/:customerId" element={<CustomerDashboardPage />} />
           <Route path="reports/today" element={<TodaySalesPage />} />
           <Route path="daily-limit" element={<DailyLimitPage />} />
+          <Route path="users" element={<UsersPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

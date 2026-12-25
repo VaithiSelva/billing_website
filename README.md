@@ -8,7 +8,7 @@ The existing React/Vite billing UI remains in `frontend/`. It saves invoices thr
 - Create, list, search, date-filter, view, edit, and delete invoice APIs.
 - Server-side pagination (50 invoices per page in the UI; API accepts up to 100).
 - Download individual PDFs, all invoices as a ZIP, invoices for a selected date, or the previous day's invoices.
-- Single-admin login with a PBKDF2-SHA-256 password hash held as a Worker secret. Sessions use random tokens, store only token hashes in D1, and are sent in Secure, HttpOnly cookies.
+- Password-based workspace accounts with PBKDF2-SHA-256 password hashes. Authenticator-app TOTP is required by default, and TOTP secrets are encrypted at rest. Sessions use random tokens, store only token hashes in D1, and are sent in Secure, HttpOnly cookies.
 - Protected dashboard sessions automatically log out after 30 minutes without user activity.
 - Invoice and customer create, update, and delete actions provide styled React Toastify feedback.
 - Protected API routes, exact-origin CORS checks, and server-side input validation.
@@ -81,6 +81,23 @@ For local network access, add the frontend origin to `api/.dev.vars`, for exampl
 FRONTEND_ORIGIN="http://10.32.46.172:5173,http://localhost:5173,http://127.0.0.1:5173"
 ```
 
+TOTP secrets are encrypted at rest using a stable Worker secret. Generate a key and add it to the untracked `api/.dev.vars` file:
+
+```dotenv
+# Generate a key with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+TOTP_ENCRYPTION_KEY=paste-the-generated-key-here
+```
+
+For production, set the same secret on the API Worker:
+
+```powershell
+npx wrangler secret put TOTP_ENCRYPTION_KEY
+```
+
+Keep this key stable: changing it makes all already-enrolled authenticator secrets unreadable. Users are created with a password by an administrator and enroll an authenticator app on their first sign-in by scanning the displayed QR code or entering its setup key manually. Password recovery uses a current authenticator code; accounts that have not enrolled must ask an administrator to set a new password.
+
+On first TOTP enrollment, administrators receive 10 one-time recovery codes. Save them somewhere secure and separate from the phone. Existing administrators can sign in while their authenticator still works, then open **Profile & security** to generate a code set. Codes are stored only as hashes and shown only once; generating a replacement set invalidates the previous set. There is no endpoint to retrieve or resend codes. If an administrator loses their authenticator, **Admin Account Recovery** accepts their email, password, and one unused code, then requires them to enroll a new authenticator.
+
 The local Worker listens at `http://127.0.0.1:8787`. Its D1 data is local Wrangler state and is not your production database.
 
 ### 2. Start the frontend
@@ -110,7 +127,7 @@ The existing deployment uses two Workers: `billing-api` with D1, and `billing-we
 
    The configured D1 database ID in `api/wrangler.toml` is the production database. Review each pending migration before applying it.
 
-2. Keep the existing API Worker secrets configured. Required secrets are `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH`; `CLOUDFLARE_API_TOKEN` enables live analytics on the daily-limit page. Never put secret values in source or committed files.
+2. Keep API Worker secrets configured. `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, and `TOTP_ENCRYPTION_KEY` are required for authentication; `CLOUDFLARE_API_TOKEN` enables live analytics on the daily-limit page. Set `FRONTEND_ORIGIN` as a Worker variable. Never put secret values in source or committed files.
 
 3. Deploy the API Worker:
 
@@ -135,9 +152,18 @@ The existing deployment uses two Workers: `billing-api` with D1, and `billing-we
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| `POST` | `/login` | Admin login; sets the session cookie |
+| `POST` | `/login` | Sign in with email and password; starts TOTP verification when enabled |
+| `POST` | `/login/admin-recovery` | Recover an administrator account with an unused recovery code and restart TOTP setup |
+| `POST` | `/login/verify-otp` | Verify authenticator app code or complete first-time TOTP setup |
+| `POST` | `/forgot-password` | Reset a password with an authenticator app code |
 | `GET` | `/auth/session` | Restore the current login |
+| `POST` | `/auth/recovery-codes` | Generate or replace recovery codes after password and TOTP verification (administrator only) |
 | `POST` | `/logout` | Revoke the session |
+| `GET` | `/users` | List workspace users (administrator only) |
+| `POST` | `/users` | Create a user with an initial password (administrator only) |
+| `PATCH` | `/users/:id` | Update a user or set a new password (administrator only) |
+| `POST` | `/users/:id/unlock` | Unlock a temporarily locked account (administrator only) |
+| `POST` | `/users/:id/totp/reset` | Reset an account's authenticator and invalidate its sessions/recovery codes (administrator only) |
 | `POST` | `/bills` | Validate and save an invoice and its items |
 | `GET` | `/bills?page=1&limit=50&search=&date=` | Paginated invoice list and filters |
 | `GET` | `/bills/:invoiceNumber` | Read one invoice |

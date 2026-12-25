@@ -1,17 +1,12 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { change, formValueSelector } from "redux-form";
-import Button from "../../../components/Button/Button";
-import Icon from "../../../components/Icon/Icon";
-import fieldStyles from "../../../components/BillFormFields/style.module.css";
-import CustomerModal from "../../Customer/components/CustomerModal";
 import { useCustomers } from "../../../hooks/useCustomers";
 import SearchableDropdown from "../../../components/Common/Dropdown/SearchableDropdown";
 
 const CustomerSelector = ({ formName }) => {
   const dispatch = useDispatch();
   const [search, setSearch] = useState("");
-  const [modalOpen, setModalOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const {
     customers,
@@ -35,7 +30,7 @@ const CustomerSelector = ({ formName }) => {
   };
 
   return (
-    <div className={fieldStyles.customerSelector}>
+    <div>
       <SearchableDropdown
         label="Existing customer"
         options={visibleCustomers.map((customer) => ({
@@ -51,23 +46,6 @@ const CustomerSelector = ({ formName }) => {
         loadingMore={loadingMore}
         hasMore={hasMore}
         onLoadMore={loadMore}
-      />
-      <Button
-        className={fieldStyles.customerAddButton}
-        type="button"
-        variant="secondary"
-        onClick={() => setModalOpen(true)}
-      >
-        <Icon name="plus" size={16} /> Add new customer
-      </Button>
-      <CustomerModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onSaved={(customer) => {
-          setModalOpen(false);
-          selectCustomer(customer);
-          setSearch(customer.name);
-        }}
       />
     </div>
   );

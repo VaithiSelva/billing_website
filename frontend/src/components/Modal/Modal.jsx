@@ -4,7 +4,7 @@ import Heading from "../Heading/Heading";
 import Icon from "../Icon/Icon";
 import styles from "./style.module.css";
 
-const Modal = ({ title, onClose, children, size = "medium" }) => {
+const Modal = ({ title, onClose, children, footer, size = "medium" }) => {
   const [closing, setClosing] = useState(false);
   const closeTimer = useRef(null);
   const closingRef = useRef(false);
@@ -47,6 +47,7 @@ const Modal = ({ title, onClose, children, size = "medium" }) => {
           </button>
         </header>
         <div className={styles.content}>{children}</div>
+        {footer && <footer className={styles.footer}>{footer}</footer>}
       </section>
     </div>,
     document.body,

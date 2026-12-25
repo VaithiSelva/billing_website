@@ -8,11 +8,14 @@ const navigation = [
   { label: "Create bill", to: "/dashboard/create-bill", icon: "plus" },
   { label: "View all bills", to: "/dashboard/bills", icon: "receipt" },
   { label: "Customers", to: "/dashboard/customers", icon: "users" },
+  { label: "Products", to: "/dashboard/products", icon: "receipt" },
   { label: "Today sales", to: "/dashboard/reports/today", icon: "trend" },
   { label: "Daily limit", to: "/dashboard/daily-limit", icon: "clock" },
+  { label: "Users", to: "/dashboard/users", icon: "users" },
+  { label: "Profile & security", to: "/dashboard/profile", icon: "lock" },
 ];
 
-const Sidebar = ({ open, onNavigate, onLogout }) => (
+const Sidebar = ({ open, onNavigate, onLogout, isAdmin }) => (
   <aside className={`${styles.sidebar} ${open ? styles.open : ""}`}>
     <div className={styles.brand}>
       <span className={styles.logo}>
@@ -23,7 +26,7 @@ const Sidebar = ({ open, onNavigate, onLogout }) => (
 
     <div className={styles.sectionLabel}>WORKSPACE</div>
     <nav className={styles.navigation} aria-label="Main navigation">
-      {navigation.map((item) => (
+      {navigation.filter((item) => item.to !== "/dashboard/users" || isAdmin).map((item) => (
         <NavLink
           key={item.to}
           to={item.to}

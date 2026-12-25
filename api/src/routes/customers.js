@@ -9,12 +9,6 @@ import {
 
 export const handleCustomerRoute = async (request, env, url) => {
   const method = request.method.toUpperCase();
-  if (url.pathname === "/products" && method === "GET") {
-    const result = await env.DB.prepare(
-      "SELECT id, name, sort_order FROM products WHERE is_active = 1 ORDER BY sort_order",
-    ).all();
-    return Response.json({ products: result.results || [] });
-  }
   if (url.pathname === "/customers" && method === "GET") return getCustomers(request, env, url);
   if (url.pathname === "/customers" && method === "POST") return saveCustomer(request, env);
   const summaryMatch = url.pathname.match(/^\/customers\/([^/]+)\/summary$/);

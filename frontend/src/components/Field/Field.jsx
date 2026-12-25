@@ -5,6 +5,9 @@ import styles from "./style.module.css";
 const Field = ({
   input,
   meta = {},
+  name,
+  value,
+  onChange,
   label,
   type = "text",
   placeholder,
@@ -17,23 +20,26 @@ const Field = ({
   readOnly = false,
   disabled = false,
   hideError = false,
+  inputMode,
 }) => {
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const resolvedInput = input || { name, value, onChange };
+  const resolvedName = resolvedInput.name || name;
   const showError = !hideError && meta.touched && meta.error;
   const inputType = type === "password" && passwordVisible ? "text" : type;
 
   return (
     <div className={styles.field}>
       {label && (
-        <label className={styles.label} htmlFor={input.name}>
+        <label className={styles.label} htmlFor={resolvedName}>
           {label}
           {required && <span className={styles.required}>*</span>}
         </label>
       )}
       <div className={styles.inputWrap}>
         <input
-          {...input}
-          id={input.name}
+          {...resolvedInput}
+          id={resolvedName}
           aria-invalid={Boolean(showError)}
           aria-describedby={showError ? `${input.name}-error` : undefined}
           className={`${styles.input} ${showError ? styles.invalid : ""} ${type === "password" ? styles.passwordInput : ""}`}
@@ -46,6 +52,7 @@ const Field = ({
           autoComplete={autoComplete}
           readOnly={readOnly}
           disabled={disabled}
+          inputMode={inputMode}
         />
         {type === "password" && (
           <button
