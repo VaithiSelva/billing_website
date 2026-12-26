@@ -44,7 +44,7 @@ const ProfilePage = () => {
 
   return (
     <div className={styles.page}>
-      <Heading>Profile</Heading>
+      <Heading>Profile &amp; security</Heading>
       <div className={styles.grid}>
         <Card className={styles.profileCard}>
           <span className={styles.avatar}>{user?.name?.slice(0, 1) || "A"}</span>

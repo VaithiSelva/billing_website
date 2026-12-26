@@ -1,5 +1,6 @@
 import {
   adminAccountRecovery,
+  changePassword,
   forgotPassword,
   generateAdminRecoveryCodes,
   login,
@@ -19,6 +20,9 @@ export const handleAuthRoute = async (request, env, pathname, method) => {
 };
 
 export const handleAuthenticatedAuthRoute = async (request, env, pathname, method, session) => {
+  if (pathname === "/auth/change-password" && method === "POST") {
+    return changePassword(request, env, session);
+  }
   if (pathname === "/auth/recovery-codes" && method === "POST") {
     return generateAdminRecoveryCodes(request, env, session);
   }

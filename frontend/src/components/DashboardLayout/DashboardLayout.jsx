@@ -23,6 +23,7 @@ const pageDetails = {
   "/dashboard/daily-limit": ["Daily limit", "Review usage and Cloudflare plan limits."],
   "/dashboard/delete-bills": ["Delete bills", "Review and manage your billing records."],
   "/dashboard/profile": ["Profile & security", "Manage your account details and recovery codes."],
+  "/dashboard/change-password": ["Change password", "Update your password and protect your account."],
   "/dashboard/users": ["Users", "Create and manage billing workspace accounts."],
 };
 
@@ -106,12 +107,17 @@ const DashboardLayout = () => {
       <Sidebar
         open={menuOpen}
         onNavigate={() => setMenuOpen(false)}
-        onLogout={() => setLogoutConfirmOpen(true)}
         isAdmin={user?.role === "Administrator"}
       />
       {menuOpen && <button className={styles.scrim} aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <div className={styles.main}>
-        <Header title={title} description={description} user={user} onMenuClick={() => setMenuOpen(true)} />
+        <Header
+          title={title}
+          description={description}
+          user={user}
+          onMenuClick={() => setMenuOpen(true)}
+          onLogout={() => setLogoutConfirmOpen(true)}
+        />
         <main className={styles.content}>
           <div className={styles.pageTransition} key={pathname}>
             <InvoiceDownloadProvider>

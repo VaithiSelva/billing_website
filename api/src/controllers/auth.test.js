@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  changePassword,
   adminAccountRecovery,
   generateAdminRecoveryCodes,
   verifyLoginOtp,
@@ -18,6 +19,15 @@ const request = (path, body) => new Request(`https://example.test${path}`, {
     "Content-Type": "application/json",
     "CF-Connecting-IP": "192.0.2.1",
     "User-Agent": "test-agent",
+  },
+  body: JSON.stringify(body),
+});
+
+const authenticatedRequest = (path, body, token) => new Request(`https://example.test${path}`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Cookie: `ledgerly_session=${token}`,
   },
   body: JSON.stringify(body),
 });
@@ -71,6 +81,76 @@ const mockUser = async (overrides = {}) => ({
   locked_until: 0,
   password_hash: await hashPassword("SecurePassword123!"),
   ...overrides,
+});
+
+test("changing a password keeps the current session and invalidates other sessions", async () => {
+  const user = await mockUser();
+  const sessionToken = "a".repeat(64);
+  let statements;
+  const env = {
+    DB: {
+      prepare: (query) => ({
+        bind: (...values) => ({
+          query,
+          values,
+          first: async () => user,
+          run: async () => ({ meta: { changes: 1 } }),
+        }),
+      }),
+      batch: async (prepared) => {
+        statements = prepared;
+        return prepared.map(() => ({ meta: { changes: 1 } }));
+      },
+    },
+  };
+  const response = await changePassword(
+    authenticatedRequest("/auth/change-password", {
+      currentPassword: "SecurePassword123!",
+      newPassword: "AnotherSecure456!",
+    }, sessionToken),
+    env,
+    { id: user.id, email: user.email },
+  );
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.match(result.message, /Other active sessions were signed out/);
+  assert.equal(statements.length, 3);
+  assert.match(statements[1].query, /token_hash <> \?/);
+  assert.equal(statements[1].values[1].length, 64);
+  assert.match(statements[2].query, /password_changed/);
+});
+
+test("password change rejects an incorrect current password", async () => {
+  const user = await mockUser();
+  let batchCalled = false;
+  const env = {
+    DB: {
+      prepare: (query) => ({
+        bind: () => ({
+          first: async () => user,
+          run: async () => ({ meta: { changes: 1 }, query }),
+        }),
+      }),
+      batch: async () => {
+        batchCalled = true;
+        return [];
+      },
+    },
+  };
+  const response = await changePassword(
+    authenticatedRequest("/auth/change-password", {
+      currentPassword: "WrongPassword123!",
+      newPassword: "AnotherSecure456!",
+    }, "b".repeat(64)),
+    env,
+    { id: user.id, email: user.email },
+  );
+  const result = await response.json();
+
+  assert.equal(response.status, 400);
+  assert.equal(result.message, "Current password is incorrect.");
+  assert.equal(batchCalled, false);
 });
 
 test("admin recovery requires an administrator session", async () => {

@@ -1,4 +1,10 @@
-import { createSession, deleteSession, deleteSessionsForEmail, SESSION_TTL_SECONDS } from "../db/sessions.js";
+import {
+  createSession,
+  deleteSession,
+  deleteSessionsForEmail,
+  hashSessionToken,
+  SESSION_TTL_SECONDS,
+} from "../db/sessions.js";
 import { readSessionToken } from "../middleware/auth.js";
 import {
   createTotpUri,
@@ -524,6 +530,81 @@ export const generateAdminRecoveryCodes = async (request, env, session) => {
   }
   const recoveryCodes = await storeAdminRecoveryCodes(env.DB, user, request);
   return Response.json({ recoveryCodes });
+};
+
+export const changePassword = async (request, env, session) => {
+  const body = await jsonBody(request);
+  if (!body || typeof body.currentPassword !== "string"
+    || body.currentPassword.length > 1024
+    || typeof body.newPassword !== "string"
+    || body.newPassword.length < 12
+    || body.newPassword.length > 1024) {
+    return Response.json({ message: "Enter your current password and a new password of at least 12 characters." }, { status: 400 });
+  }
+  if (!session?.id || !session.email) {
+    return Response.json({ message: "Authentication required." }, { status: 401 });
+  }
+
+  const user = await env.DB.prepare(
+    "SELECT * FROM users WHERE id = ? AND LOWER(email) = LOWER(?) AND is_active = 1",
+  ).bind(session.id, session.email).first();
+  if (!user) return Response.json({ message: "Authentication required." }, { status: 401 });
+  if (user.locked_until > nowSeconds()) return lockedResponse(user.locked_until);
+  if (!await verifyPassword(body.currentPassword, user.password_hash)) {
+    const lock = await recordSecurityFailure(
+      env.DB,
+      user,
+      user.email,
+      request,
+      "password_change",
+    );
+    return lock
+      ? lockedResponse(lock)
+      : Response.json({ message: "Current password is incorrect." }, { status: 400 });
+  }
+  if (await verifyPassword(body.newPassword, user.password_hash)) {
+    return Response.json({ message: "Choose a new password different from your current password." }, { status: 400 });
+  }
+
+  let newPasswordHash;
+  try {
+    newPasswordHash = await hashPassword(body.newPassword);
+  } catch (error) {
+    return Response.json({ message: error.message }, { status: 400 });
+  }
+
+  const sessionToken = readSessionToken(request);
+  if (!sessionToken) return Response.json({ message: "Authentication required." }, { status: 401 });
+  const sessionHash = await hashSessionToken(sessionToken);
+  const result = await env.DB.batch([
+    env.DB.prepare(`
+      UPDATE users SET password_hash = ?, password_updated_at = CURRENT_TIMESTAMP,
+        failed_attempts = 0, locked_until = 0, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND password_hash = ? AND is_active = 1
+    `).bind(newPasswordHash, user.id, user.password_hash),
+    env.DB.prepare(`
+      DELETE FROM sessions
+      WHERE LOWER(email) = LOWER(?) AND token_hash <> ?
+        AND EXISTS (
+          SELECT 1 FROM users WHERE id = ? AND password_hash = ? AND is_active = 1
+        )
+    `).bind(user.email, sessionHash, user.id, newPasswordHash),
+    env.DB.prepare(`
+      INSERT INTO auth_audit_log (email, action, success, ip, user_agent)
+      SELECT ?, 'password_changed', 1, ?, ?
+      FROM users WHERE id = ? AND password_hash = ? AND is_active = 1
+    `).bind(
+      normalizeEmail(user.email),
+      request.headers.get("CF-Connecting-IP") || "",
+      request.headers.get("User-Agent") || "",
+      user.id,
+      newPasswordHash,
+    ),
+  ]);
+  if (!result[0]?.meta?.changes) {
+    return Response.json({ message: "Your account changed during this request. Reload and try again." }, { status: 409 });
+  }
+  return Response.json({ message: "Password updated. Other active sessions were signed out." });
 };
 
 export const forgotPassword = async (request, env) => {

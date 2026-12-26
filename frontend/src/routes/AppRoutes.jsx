@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import DashboardLayout from "../components/DashboardLayout/DashboardLayout";
 import LoginPage from "../pages/Account/Login/LoginPage";
@@ -9,12 +9,21 @@ import ViewBillPage from "../pages/Invoice/View/ViewBillPage";
 import EditBillPage from "../pages/Invoice/Edit/EditBillPage";
 import DeleteAllBillsPage from "../pages/Invoice/DeleteAll/DeleteAllBillsPage";
 import ProfilePage from "../pages/Account/Profile/ProfilePage";
+import ChangePasswordPage from "../pages/Account/ChangePassword/ChangePasswordPage";
 import CustomerListPage from "../pages/Customer/List/CustomerListPage";
 import TodaySalesPage from "../pages/Reports/TodaySales/TodaySalesPage";
 import DailyLimitPage from "../pages/DailyLimit/DailyLimitPage";
 import CustomerDashboardPage from "../pages/Customer/View/CustomerDashboardPage";
 import UsersPage from "../pages/Account/Users/UsersPage";
 import ProductsPage from "../pages/Products/ProductsPage";
+
+const ProfileRoute = () => {
+  const [searchParams] = useSearchParams();
+  if (searchParams.get("section") === "password") {
+    return <Navigate to="/dashboard/change-password" replace />;
+  }
+  return <ProfilePage />;
+};
 
 const AppRoutes = () => (
   <BrowserRouter>
@@ -31,7 +40,8 @@ const AppRoutes = () => (
           <Route path="bills/:billId" element={<ViewBillPage />} />
           <Route path="bills/:billId/edit" element={<EditBillPage />} />
           <Route path="delete-bills" element={<DeleteAllBillsPage />} />
-          <Route path="profile" element={<ProfilePage />} />
+          <Route path="profile" element={<ProfileRoute />} />
+          <Route path="change-password" element={<ChangePasswordPage />} />
           <Route path="customers" element={<CustomerListPage />} />
           <Route path="products" element={<ProductsPage />} />
           <Route path="customers/:customerId" element={<CustomerDashboardPage />} />

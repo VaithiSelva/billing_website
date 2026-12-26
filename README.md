@@ -158,6 +158,7 @@ The existing deployment uses two Workers: `billing-api` with D1, and `billing-we
 | `POST` | `/forgot-password` | Reset a password with an authenticator app code |
 | `GET` | `/auth/session` | Restore the current login |
 | `POST` | `/auth/recovery-codes` | Generate or replace recovery codes after password and TOTP verification (administrator only) |
+| `POST` | `/auth/change-password` | Change your password after confirming the current password; signs out other sessions |
 | `POST` | `/logout` | Revoke the session |
 | `GET` | `/users` | List workspace users (administrator only) |
 | `POST` | `/users` | Create a user with an initial password (administrator only) |
