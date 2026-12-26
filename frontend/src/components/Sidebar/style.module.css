@@ -58,6 +58,17 @@
   letter-spacing: 0.12em;
 }
 
+.navigationGroup {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.navigationGroup + .navigationGroup {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
 .navigation {
   display: grid;
   flex: 1 1 auto;

@@ -92,6 +92,9 @@ const billSlice = createSlice({
         state.pagination = { page: 1, limit: 15, total: 0, pages: 0 };
         state.loadingMore = false;
       })
+      .addCase(deleteBill.pending, (state) => {
+        state.error = "";
+      })
       .addCase(fetchBills.rejected, (state, action) => {
         if (state.currentFetchId !== action.meta.requestId) return;
         state.currentFetchId = null;
@@ -102,7 +105,6 @@ const billSlice = createSlice({
         isAnyOf(
           createBill.pending,
           updateBill.pending,
-          deleteBill.pending,
           deleteAllBills.pending,
         ),
         (state) => {

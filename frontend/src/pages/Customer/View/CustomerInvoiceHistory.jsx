@@ -25,7 +25,7 @@ const EMPTY_HISTORY = { bills: [], pagination: { total: 0 }, nextCursor: null };
 const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const requestInvoiceDownload = useInvoiceDownload();
+  const { requestInvoiceDownload, downloadingId } = useInvoiceDownload();
   const [history, setHistory] = useState(EMPTY_HISTORY);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -33,7 +33,6 @@ const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
   const [searchType, setSearchType] = useState("invoice");
   const [searchInput, setSearchInput] = useState("");
   const [appliedFilters, setAppliedFilters] = useState({ search: "", searchType: "invoice" });
-  const [refreshKey, setRefreshKey] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -46,7 +45,7 @@ const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
       })
       .finally(() => active && setLoading(false));
     return () => { active = false; };
-  }, [appliedFilters, customerId, refreshKey]);
+  }, [appliedFilters, customerId]);
 
   const loadMore = useCallback(async () => {
     if (!history.nextCursor || loadingMore) return;
@@ -72,13 +71,19 @@ const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
 
   const removeInvoice = async () => {
     setDeleting(true);
-    setLoading(true);
     setError("");
     try {
       await dispatch(deleteBill(deleteTarget.id)).unwrap();
+      setHistory((current) => ({
+        ...current,
+        bills: current.bills.filter((bill) => bill.id !== deleteTarget.id),
+        pagination: {
+          ...current.pagination,
+          total: Math.max(0, (current.pagination.total || 0) - 1),
+        },
+      }));
       setDeleteTarget(null);
       toast.success("Invoice deleted successfully.");
-      setRefreshKey((current) => current + 1);
       onDeleted();
     } catch (requestError) {
       toast.error(requestError instanceof Error ? requestError.message : String(requestError));
@@ -99,12 +104,19 @@ const CustomerInvoiceHistory = ({ customerId, customerName, onDeleted }) => {
         <ListActions actions={[
           { icon: "view", label: `View ${bill.id}`, tooltip: "View", onClick: () => navigate(`/dashboard/bills/${encodeURIComponent(bill.id)}`) },
           { icon: "edit", label: `Edit ${bill.id}`, tooltip: "Edit", onClick: () => navigate(`/dashboard/bills/${encodeURIComponent(bill.id)}/edit`) },
-          { icon: "download", label: `Download ${bill.id}`, tooltip: "Download", onClick: () => requestInvoiceDownload(bill) },
+          {
+            icon: "download",
+            label: `Download ${bill.id}`,
+            tooltip: "Download",
+            loading: downloadingId === String(bill.id),
+            disabled: Boolean(downloadingId) && downloadingId !== String(bill.id),
+            onClick: () => requestInvoiceDownload(bill),
+          },
           { icon: "trash", label: `Delete ${bill.id}`, tooltip: "Delete", danger: true, onClick: () => setDeleteTarget(bill) },
         ]} />
       ),
     },
-  ], [customerName, navigate, requestInvoiceDownload]);
+  ], [customerName, downloadingId, navigate, requestInvoiceDownload]);
 
   return (
     <>

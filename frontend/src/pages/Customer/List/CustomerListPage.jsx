@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import Button from "../../../components/Button/Button";
@@ -12,6 +13,7 @@ import { useCustomers } from "../../../hooks/useCustomers";
 import CustomerModal from "../components/CustomerModal";
 import styles from "../Customer.module.css";
 import { deleteCustomerRequest } from "../../../services/api";
+import { removeCustomer } from "../../../redux/customerSlice";
 import Modal from "../../../components/Modal/Modal";
 
 const CustomerListPage = () => {
@@ -19,7 +21,9 @@ const CustomerListPage = () => {
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const {
     customers,
@@ -117,14 +121,17 @@ const CustomerListPage = () => {
           footer={(
             <div className={styles.actions}>
               <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-              <Button variant="danger" onClick={async () => {
+              <Button variant="danger" loading={deleting} onClick={async () => {
+                setDeleting(true);
                 try {
                   await deleteCustomerRequest(deleteTarget.id);
+                  dispatch(removeCustomer(deleteTarget.id));
                   toast.success("Customer deleted successfully.");
                   setDeleteTarget(null);
-                  setRefreshKey((value) => value + 1);
                 } catch (requestError) {
                   toast.error(requestError instanceof Error ? requestError.message : String(requestError));
+                } finally {
+                  setDeleting(false);
                 }
               }}>Delete</Button>
             </div>

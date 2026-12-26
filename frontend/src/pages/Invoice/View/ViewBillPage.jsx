@@ -17,7 +17,7 @@ const ViewBillPage = () => {
   const { billId } = useParams();
   const navigate = useNavigate();
   const { bill, loading, error } = useInvoice(billId);
-  const requestInvoiceDownload = useInvoiceDownload();
+  const { requestInvoiceDownload, downloadingId } = useInvoiceDownload();
   const [language, setLanguage] = useState("en");
   const [shareBill, setShareBill] = useState(null);
   const [shareChannel, setShareChannel] = useState("whatsapp");
@@ -151,7 +151,7 @@ const ViewBillPage = () => {
             <Button variant="secondary" size="large" onClick={openShareDialog}>
               <Icon name="share" size={17} /> Share invoice
             </Button>
-            <Button size="large" onClick={() => requestInvoiceDownload(bill, language)}>
+            <Button size="large" loading={Boolean(downloadingId)} onClick={() => requestInvoiceDownload(bill, language)}>
               <Icon name="download" size={17} /> Download PDF
             </Button>
           </div>

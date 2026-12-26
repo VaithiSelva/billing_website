@@ -6,6 +6,7 @@ compatibility_date = "2026-12-02"
 FRONTEND_ORIGIN = "https://billing-website.vaithiselva123.workers.dev"
 COOKIE_SAME_SITE = "Lax"
 ACCOUNT_ID = "16b064640d951bb5d7602ca005922b44"
+D1_DATABASE_ID = "11e0cb39-ce1b-4a0b-b552-b86454b0f1b0"
 
 [[d1_databases]]
 binding = "DB"

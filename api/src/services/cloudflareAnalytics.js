@@ -42,15 +42,14 @@ const total = (rows, field) => rows.reduce(
   0,
 );
 
-const getStorageBytes = (rows) => {
-  const maximumByDatabase = new Map();
+const getStorageBytes = (rows, databaseId) => {
+  let maximum = 0;
   for (const row of rows) {
-    const databaseId = row?.dimensions?.databaseId;
+    if (row?.dimensions?.databaseId !== databaseId) continue;
     const size = Number(row?.max?.databaseSizeBytes);
-    if (!databaseId || !Number.isFinite(size)) continue;
-    maximumByDatabase.set(databaseId, Math.max(maximumByDatabase.get(databaseId) || 0, size));
+    if (Number.isFinite(size)) maximum = Math.max(maximum, size);
   }
-  return [...maximumByDatabase.values()].reduce((sum, size) => sum + size, 0);
+  return maximum;
 };
 
 const utcDayRange = (now) => {
@@ -66,8 +65,9 @@ const utcDayRange = (now) => {
 export const getCloudflareDailyUsage = async (env, fetchImpl = fetch) => {
   const token = env.CLOUDFLARE_API_TOKEN;
   const accountId = env.ACCOUNT_ID;
-  if (!token || !accountId) {
-    throw new Error("Cloudflare analytics is not configured. Set the CLOUDFLARE_API_TOKEN secret and ACCOUNT_ID variable.");
+  const databaseId = env.D1_DATABASE_ID;
+  if (!token || !accountId || !databaseId) {
+    throw new Error("Cloudflare analytics is not configured. Set the CLOUDFLARE_API_TOKEN secret, ACCOUNT_ID, and D1_DATABASE_ID variables.");
   }
 
   const range = utcDayRange(new Date());
@@ -118,8 +118,9 @@ export const getCloudflareDailyUsage = async (env, fetchImpl = fetch) => {
       rowsReadLimit: 5000000,
       rowsWritten: total(d1Rows, "rowsWritten"),
       rowsWrittenLimit: 100000,
-      storageBytes: getStorageBytes(storageRows),
-      storageLimitBytes: 5 * 1024 * 1024 * 1024,
+      storageBytes: getStorageBytes(storageRows, databaseId),
+      storageScope: "configured_database",
+      storageLimitBytes: 500 * 1024 * 1024,
     },
   };
 };

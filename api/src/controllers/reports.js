@@ -114,6 +114,6 @@ export const getDailyLimit = async (env) => {
       },
     },
     availableTables: (tables.results || []).map((row) => row.name),
-    note: "Cloudflare Analytics values use UTC and can be delayed; they are for monitoring, not a billing record. D1 storage is the current account total.",
+    note: "Cloudflare Analytics values use UTC and can be delayed; they are for monitoring, not a billing record. Storage shows only the configured billing database against its 500 MiB per-database limit; the 5 GiB storage allowance is shared by all D1 databases in the account.",
   });
 };

@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import Dropdown from "../../../components/Common/Dropdown/Dropdown";
-import { fetchProductsRequest } from "../../../services/api";
+import { fetchAvailableProducts } from "../../../redux/productsSlice";
 import styles from "./productSelect.module.css";
 
 const ProductSelect = ({
@@ -10,20 +11,14 @@ const ProductSelect = ({
   disabled = false,
   historicalProductName = "",
 }) => {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
+  const dispatch = useDispatch();
+  const products = useSelector((state) => state.products.available);
+  const loading = useSelector((state) => state.products.status === "idle" || state.products.status === "loading");
+  const loadError = useSelector((state) => state.products.status === "failed" ? state.products.error : "");
 
   useEffect(() => {
-    let active = true;
-    fetchProductsRequest()
-      .then((result) => active && setProducts(result))
-      .catch((requestError) => active && setLoadError(
-        requestError instanceof Error ? requestError.message : String(requestError),
-      ))
-      .finally(() => active && setLoading(false));
-    return () => { active = false; };
-  }, []);
+    dispatch(fetchAvailableProducts());
+  }, [dispatch]);
 
   return (
     <div className={styles.field}>

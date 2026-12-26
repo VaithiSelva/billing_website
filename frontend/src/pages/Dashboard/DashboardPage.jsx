@@ -21,7 +21,7 @@ const formatWeight = (value) => `${(Number(value) || 0).toLocaleString("en-IN", 
 
 const DashboardPage = () => {
   const navigate = useNavigate();
-  const requestInvoiceDownload = useInvoiceDownload();
+  const { requestInvoiceDownload, downloadingId } = useInvoiceDownload();
   const [summary, setSummary] = useState(null);
   const [summaryError, setSummaryError] = useState("");
 
@@ -80,6 +80,8 @@ const DashboardPage = () => {
             icon: "download",
             label: `Download ${bill.id}`,
             tooltip: "Download",
+            loading: downloadingId === String(bill.id),
+            disabled: Boolean(downloadingId) && downloadingId !== String(bill.id),
             onClick: () => requestInvoiceDownload(bill),
           },
         ]} />

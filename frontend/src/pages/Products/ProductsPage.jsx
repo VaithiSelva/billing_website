@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import Button from "../../components/Button/Button";
 import Icon from "../../components/Icon/Icon";
@@ -13,10 +14,16 @@ import {
   fetchProductsRequest,
   updateProductRequest,
 } from "../../services/api";
+import {
+  removeAvailableProduct,
+  setProductList,
+  upsertAvailableProduct,
+} from "../../redux/productsSlice";
 import styles from "./ProductsPage.module.css";
 
 const ProductsPage = () => {
-  const [products, setProducts] = useState([]);
+  const dispatch = useDispatch();
+  const products = useSelector((state) => state.products.listed);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchInput, setSearchInput] = useState("");
@@ -31,20 +38,20 @@ const ProductsPage = () => {
 
   const loadProducts = useCallback(async () => {
     try {
-      setProducts(await fetchProductsRequest({ search, includeInactive: true }));
+      dispatch(setProductList(await fetchProductsRequest({ search, includeInactive: true })));
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : String(requestError));
     } finally {
       setLoading(false);
     }
-  }, [search]);
+  }, [dispatch, search]);
 
   useEffect(() => {
     let active = true;
     fetchProductsRequest({ search, includeInactive: true })
       .then((result) => {
         if (active) {
-          setProducts(result);
+          dispatch(setProductList(result));
           setError("");
         }
       })
@@ -57,7 +64,7 @@ const ProductsPage = () => {
         if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, [search]);
+  }, [dispatch, search]);
 
   const openCreate = () => {
     setEditingProduct(null);
@@ -85,10 +92,12 @@ const ProductsPage = () => {
     setError("");
     try {
       if (editingProduct) {
-        await updateProductRequest(editingProduct.id, { name, isActive: formActive });
+        const product = await updateProductRequest(editingProduct.id, { name, isActive: formActive });
+        dispatch(upsertAvailableProduct(product));
         toast.success("Product updated.");
       } else {
-        await createProductRequest({ name, isActive: formActive });
+        const product = await createProductRequest({ name, isActive: formActive });
+        dispatch(upsertAvailableProduct(product));
         toast.success("Product created.");
       }
       setFormOpen(false);
@@ -103,16 +112,14 @@ const ProductsPage = () => {
 
   const confirmDelete = async () => {
     setDeleting(true);
-    setLoading(true);
     setError("");
     try {
       await deleteProductRequest(deleteTarget.id);
+      dispatch(removeAvailableProduct(deleteTarget.id));
       toast.success("Product deleted.");
       setDeleteTarget(null);
-      await loadProducts();
     } catch (requestError) {
       toast.error(requestError instanceof Error ? requestError.message : String(requestError));
-      setLoading(false);
     } finally {
       setDeleting(false);
     }

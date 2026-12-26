@@ -24,6 +24,7 @@ test("aggregates live Worker and D1 metrics for the configured account", async (
                 { dimensions: { databaseId: "db-1" }, max: { databaseSizeBytes: 100 } },
                 { dimensions: { databaseId: "db-1" }, max: { databaseSizeBytes: 110 } },
                 { dimensions: { databaseId: "db-2" }, max: { databaseSizeBytes: 50 } },
+                { dimensions: { databaseId: "db-2" }, max: { databaseSizeBytes: 70 } },
               ],
             }],
           },
@@ -34,6 +35,7 @@ test("aggregates live Worker and D1 metrics for the configured account", async (
 
   const usage = await getCloudflareDailyUsage({
     ACCOUNT_ID: "account-id",
+    D1_DATABASE_ID: "db-1",
     CLOUDFLARE_API_TOKEN: "test-token",
   }, fetchImpl);
 
@@ -41,7 +43,8 @@ test("aggregates live Worker and D1 metrics for the configured account", async (
   assert.equal(usage.workers.dailyLimit, 100000);
   assert.equal(usage.d1.rowsRead, 150);
   assert.equal(usage.d1.rowsWritten, 6);
-  assert.equal(usage.d1.storageBytes, 160);
+  assert.equal(usage.d1.storageBytes, 110);
+  assert.equal(usage.d1.storageLimitBytes, 500 * 1024 * 1024);
   assert.equal(request.options.headers.Authorization, "Bearer test-token");
   assert.equal(request.url, "https://api.cloudflare.com/client/v4/graphql");
   assert.equal(JSON.parse(request.options.body).variables.accountTag, "account-id");
@@ -49,8 +52,8 @@ test("aggregates live Worker and D1 metrics for the configured account", async (
 
 test("reports missing Cloudflare runtime credentials", async () => {
   await assert.rejects(
-    getCloudflareDailyUsage({ ACCOUNT_ID: "account-id" }),
-    /CLOUDFLARE_API_TOKEN secret and ACCOUNT_ID variable/,
+    getCloudflareDailyUsage({ ACCOUNT_ID: "account-id", D1_DATABASE_ID: "db-1" }),
+    /CLOUDFLARE_API_TOKEN secret, ACCOUNT_ID, and D1_DATABASE_ID variables/,
   );
 });
 
@@ -63,6 +66,7 @@ test("surfaces GraphQL errors instead of returning empty usage", async () => {
   await assert.rejects(
     getCloudflareDailyUsage({
       ACCOUNT_ID: "account-id",
+      D1_DATABASE_ID: "db-1",
       CLOUDFLARE_API_TOKEN: "test-token",
     }, fetchImpl),
     /Analytics permission is required/,

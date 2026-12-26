@@ -136,11 +136,11 @@ const DailyLimitPage = () => {
             </div>
           </section>
           <section className={styles.section}>
-            <div className={styles.sectionHeading}><Heading as="h3">D1 account usage</Heading><span>Daily row quotas and account storage</span></div>
+            <div className={styles.sectionHeading}><Heading as="h3">D1 account usage</Heading><span>Daily row quotas and billing database storage</span></div>
             <div className={styles.grid}>
               <UsageCard title="Rows read" used={d1.rowsRead} limit={d1.rowsReadLimit} unit="rows" percentage={d1.rowsReadPercentage} />
               <UsageCard title="Rows written" used={d1.rowsWritten} limit={d1.rowsWrittenLimit} unit="rows" percentage={d1.rowsWrittenPercentage} />
-              <UsageCard title="Account storage" used={d1.storageBytes} limit={d1.storageLimitBytes} unit="bytes" percentage={d1.storagePercentage} />
+              <UsageCard title="Billing database storage" used={d1.storageBytes} limit={d1.storageLimitBytes} unit="bytes" percentage={d1.storagePercentage} />
             </div>
           </section>
           <section className={styles.section}>

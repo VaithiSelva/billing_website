@@ -21,7 +21,7 @@ import styles from "./style.module.css";
 const ViewAllBillsPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const requestInvoiceDownload = useInvoiceDownload();
+  const { requestInvoiceDownload, downloadingId } = useInvoiceDownload();
   const bills = useSelector((state) => state.bills.bills);
   const pagination = useSelector((state) => state.bills.pagination);
   const nextCursor = useSelector((state) => state.bills.nextCursor);
@@ -75,7 +75,14 @@ const ViewAllBillsPage = () => {
         <ListActions actions={[
           { icon: "view", label: `View ${bill.id}`, tooltip: "View", onClick: () => navigate(`/dashboard/bills/${encodeURIComponent(bill.id)}`) },
           { icon: "edit", label: `Edit ${bill.id}`, tooltip: "Edit", onClick: () => navigate(`/dashboard/bills/${encodeURIComponent(bill.id)}/edit`) },
-          { icon: "download", label: `Download ${bill.id}`, tooltip: "Download", onClick: () => requestInvoiceDownload(bill) },
+          {
+            icon: "download",
+            label: `Download ${bill.id}`,
+            tooltip: "Download",
+            loading: downloadingId === String(bill.id),
+            disabled: Boolean(downloadingId) && downloadingId !== String(bill.id),
+            onClick: () => requestInvoiceDownload(bill),
+          },
           { icon: "trash", label: `Delete ${bill.id}`, tooltip: "Delete", danger: true, onClick: () => setDeleteTarget(bill) },
         ]} />
       ),
