@@ -4,8 +4,18 @@ import {
   createTotpUri,
   decryptTotpSecret,
   encryptTotpSecret,
+  hashPassword,
+  verifyPassword,
   verifyTotp,
 } from "./authCrypto.js";
+
+test("password hashes use the Worker-supported PBKDF2 iteration count", async () => {
+  const hash = await hashPassword("SecurePassword123!");
+
+  assert.equal(hash.split("$")[1], "100000");
+  assert.equal(await verifyPassword("SecurePassword123!", hash), true);
+  assert.equal(await verifyPassword("DifferentPassword123!", hash), false);
+});
 
 test("verifies RFC 6238 TOTP codes and rejects reused counters", async () => {
   const secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";

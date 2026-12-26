@@ -137,7 +137,7 @@ export const hashPassword = async (password) => {
     || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
     throw new Error("Password must contain uppercase, lowercase, number, and symbol.");
   }
-  const iterations = 200000;
+  const iterations = 100000;
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
   const derived = await crypto.subtle.deriveBits({
