@@ -15,6 +15,8 @@ const itemSelect = `
   ORDER BY invoice_items.position
 `;
 
+export const formatInvoiceNumber = (value) => `SKR-${String(value).padStart(7, "0")}`;
+
 const mapInvoice = (row, items) => ({
   id: row.invoice_number,
   invoiceNumber: row.invoice_number,
@@ -232,7 +234,7 @@ export const createInvoice = async (db, bill) => {
     ).first();
   }
   if (!counter) throw new Error("Invoice number counter is not initialized.");
-  const invoiceNumber = `INV-${String(counter.value).padStart(6, "0")}`;
+  const invoiceNumber = formatInvoiceNumber(counter.value);
   const invoiceId = crypto.randomUUID();
   const customer = await createOrUpdateCustomer(db, {
     name: bill.customerName,

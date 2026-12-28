@@ -114,28 +114,36 @@ For live-D1 testing, stop the local API Worker, run `npm run dev:live` from `api
 
 ## Cloudflare deployment
 
-The existing deployment uses two Workers: `billing-api` with D1, and `billing-website` for the frontend assets and same-origin API proxy. No new D1 database or Pages project is required.
+The deployment uses two Workers: `billing-api` with D1, and `billing-website` for the frontend assets and same-origin API proxy. An existing account may reuse its D1 database; a new account must create one first.
 
-1. Authenticate Wrangler if needed, then apply any pending production migrations:
+1. For the new Cloudflare account, authenticate Wrangler and create the D1 database:
 
    ```sh
    cd api
    npm ci
    npx wrangler login
+   npm run db:create
+   ```
+
+   Copy the returned database ID into `database_id` in `api/wrangler.toml`, and replace `D1_DATABASE_ID` in the `[vars]` section with the same ID. Update `FRONTEND_ORIGIN` after the frontend Worker URL is known.
+
+2. Apply every schema migration before the first deploy:
+
+   ```sh
    npm run db:apply:remote
    ```
 
-   The configured D1 database ID in `api/wrangler.toml` is the production database. Review each pending migration before applying it.
+   The migrations are stored in `api/migrations/` and include the invoice, customer, product, summary, authentication, TOTP, recovery-code, usage, and index schemas. Apply migrations to a new database only once.
 
-2. Keep API Worker secrets configured. `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, and `TOTP_ENCRYPTION_KEY` are required for authentication; `CLOUDFLARE_API_TOKEN` enables live analytics on the daily-limit page. Set `FRONTEND_ORIGIN` as a Worker variable. Never put secret values in source or committed files.
+3. Keep API Worker secrets configured. `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, and `TOTP_ENCRYPTION_KEY` are required for authentication; `CLOUDFLARE_API_TOKEN` enables live analytics on the daily-limit page. Set `FRONTEND_ORIGIN` as a Worker variable. Never put secret values in source or committed files.
 
-3. Deploy the API Worker:
+4. Deploy the API Worker:
 
    ```sh
    npm run deploy
    ```
 
-4. Build and deploy the existing frontend Worker:
+5. Update the frontend API origin in `frontend/wrangler.jsonc` and `frontend/.env.production` to the new API Worker URL. Build and deploy the frontend Worker:
 
    ```sh
    cd ../frontend
@@ -146,7 +154,29 @@ The existing deployment uses two Workers: `billing-api` with D1, and `billing-we
 
    The frontend Worker proxies `/api/*` to `BILLING_API_ORIGIN` in `frontend/wrangler.jsonc`. The API Worker allows the configured `FRONTEND_ORIGIN` in `api/wrangler.toml`.
 
-5. Test login, invoice creation, and persistence from the existing `billing-website` Worker URL.
+6. Test login, invoice creation, and persistence from the new `billing-website` Worker URL.
+
+## Reset application data before going live
+
+This destructive reset preserves the `users` and `products` rows, all table schemas, and Wrangler's D1 migration history. It deletes invoices and items, customers and summaries, sessions, authentication challenges and audit records, recovery codes, usage records, and reconciliation runs. It sets the next invoice number to the value you provide, using the `SKR-` prefix and seven digits. For example, `5001` starts at `SKR-0005001`. All existing sessions and recovery codes are invalidated.
+
+Back up the production database before resetting it. Resetting invoice numbering can reuse numbers from invoices that were previously issued or exported.
+
+Run these commands from the `api` directory. Apply any pending schema migrations first, then pass the first number you want to use:
+
+```powershell
+npm run db:apply:local
+npm run db:reset:local -- 5001
+```
+
+For the configured live D1 database:
+
+```powershell
+npm run db:apply:remote
+npm run db:reset:remote -- 5001
+```
+
+The reset commands clear data and initialize the invoice counters; they do not drop tables or rewrite migration history. They require a positive starting number and refuse to run without one.
 
 ## API routes
 
@@ -206,30 +236,3 @@ Official references: [Workers limits](https://developers.cloudflare.com/workers/
 ## Invoice PDF details
 
 The current invoice PDF design is preserved. PDFs use vector text and linework with built-in PDF fonts. Business name, address, and phone shown in PDFs can be edited in `frontend/src/utils/invoiceData.js`.
-
-## Manual database migrations
-
-The normal migration apply commands do not clean application data or change the starting invoice number.
-
-### Clean all production application data
-
-Before this operation, create a production database backup. Then, only when you explicitly intend to delete every invoice, item, and login session:
-
-```powershell
-cd api
-npm run db:cleanup:confirm:remote
-npm run db:cleanup:remote
-```
-
-The cleanup SQL requires the exact confirmation row and leaves the table schemas intact. It deletes `invoice_items`, `invoices`, and `sessions`, then resets the invoice counter to 1.
-
-### Configure the starting invoice number
-
-Edit `api/manual-migrations/0002_configure_starting_invoice_number.sql` and replace `1001` with the required next numeric value. For example, `1001` produces the first invoice number `INV-001001`. Run it only before production billing begins:
-
-```powershell
-cd api
-npm run db:configure-invoice:remote
-```
-
-The migration makes no change if invoices already exist. Invoice numbers are generated centrally in `api/src/db/invoices.js` and increment atomically through `invoice_counters`.
